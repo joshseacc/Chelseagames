@@ -1,0 +1,2030 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>P4 中文閱讀、思維與 HKAT 終極魔法學園 🏰</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @font-face {
+            font-family: 'Huninn';
+            src: url('https://cdn.jsdelivr.net/gh/justfont/open-huninn-font@master/font/jf-openhuninn-2.0.ttf') format('truetype');
+            font-display: swap;
+        }
+        :root {
+            --bg-start: #fdf6ff;
+            --bg-end: #f0f7ff;
+            --card-radius: 20px;
+        }
+        body {
+            font-family: 'Huninn', 'jf-openhuninn-2.0', 'PingFang HK', 'Noto Sans HK', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, var(--bg-start) 0%, #f8f4ff 50%, var(--bg-end) 100%);
+            color: #2d2a3e;
+            font-size: 17px;
+            line-height: 1.7;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+        .magic-card {
+            background: rgba(255, 255, 255, 0.94);
+            border-radius: var(--card-radius);
+            box-shadow: 0 8px 24px -6px rgba(124, 92, 191, 0.10), 0 2px 8px -2px rgba(124, 92, 191, 0.06);
+            border: 1.5px solid rgba(216, 180, 254, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .magic-card:hover {
+            box-shadow: 0 12px 28px -6px rgba(124, 92, 191, 0.15);
+        }
+        .nav-tab {
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            font-weight: 600;
+        }
+        .nav-tab.active {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: #ffffff;
+            box-shadow: 0 6px 16px -3px rgba(124, 58, 237, 0.38);
+            transform: translateY(-1px);
+        }
+        .pill-btn {
+            border-radius: 9999px;
+            transition: all 0.18s ease;
+        }
+        .pill-btn.active {
+            background-color: #6d28d9;
+            color: #ffffff;
+            border-color: #6d28d9;
+            box-shadow: 0 4px 10px rgba(109, 40, 217, 0.25);
+        }
+        /* Flashcard 3D flip */
+        .flashcard-scene {
+            perspective: 1000px;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            min-height: 210px;
+            transition: transform 0.5s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+        .flashcard-inner.flipped {
+            transform: rotateY(180deg);
+        }
+        .flashcard-face {
+            position: absolute;
+            inset: 0;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 18px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .flashcard-back {
+            transform: rotateY(180deg);
+        }
+        /* Grid paper feel for writing textarea */
+        .grid-textarea {
+            background-image: linear-gradient(to right, rgba(196, 181, 253, 0.18) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(196, 181, 253, 0.24) 1px, transparent 1px);
+            background-size: 28px 34px;
+            line-height: 34px;
+            padding: 8px 12px;
+        }
+        /* Toast message */
+        #toastMsg {
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+        /* Print styles */
+        @media print {
+            body {
+                background: #ffffff !important;
+                color: #111827 !important;
+                font-size: 13pt;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .magic-card {
+                box-shadow: none !important;
+                border: 1px solid #cbd5e1 !important;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 12px !important;
+            }
+            details {
+                display: block !important;
+            }
+            details > summary {
+                list-style: none;
+            }
+        }
+    </style>
+</head>
+<body class="pb-16">
+
+    <!-- Floating Toast Notification (No alert() used) -->
+    <div id="toastMsg" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-3 bg-purple-900 text-white px-5 py-3 rounded-2xl shadow-xl text-base flex items-center gap-2">
+        <span>✨</span><span id="toastText">已儲存！</span>
+    </div>
+
+    <!-- Flashcard Drawer Modal -->
+    <div id="flashcardModal" class="fixed inset-0 z-40 hidden bg-purple-950/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 md:p-8 shadow-2xl border-2 border-purple-200">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                <div>
+                    <h3 class="text-2xl font-bold text-purple-900">🎴 隨機抽 5 張閃卡特訓</h3>
+                    <p class="text-sm text-purple-600">點擊卡片即可翻面睇解釋與用法，亦可按 🔊 聽粵語朗讀或 ⭐ 加入收藏！</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="drawFlashcards()" class="px-4 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold text-sm transition">🔄 再抽 5 張</button>
+                    <button onclick="closeFlashcardModal()" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-sm transition">✕ 關閉</button>
+                </div>
+            </div>
+            <div id="flashcardGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </div>
+
+    <!-- Hero Header -->
+    <header class="max-w-6xl mx-auto pt-6 px-4 md:px-6">
+        <div class="magic-card p-6 md:p-8 bg-gradient-to-r from-purple-50/95 via-pink-50/90 to-sky-50/95 border-purple-200/80 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row items-center gap-5">
+                <div class="w-20 h-20 rounded-3xl bg-gradient-to-br from-purple-600 to-pink-500 flex items-center justify-center text-4xl shadow-lg shrink-0 text-white">
+                    🏰
+                </div>
+                <div class="text-center md:text-left flex-1">
+                    <div class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-xs font-bold mb-2 tracking-wide">
+                        小四升級版・融合長河＋樂思＋躍思＋教圖 HKAT (Pre-S1) 精華
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl md:text-4xl font-bold text-purple-950 leading-tight">
+                        P4 中文閱讀、思維與 HKAT 終極魔法學園
+                    </h1>
+                    <div class="flex flex-wrap justify-center md:justify-start gap-2 mt-3">
+                        <span class="px-3.5 py-1 rounded-full bg-purple-100/90 text-purple-800 text-sm font-semibold border border-purple-200">📚 閱讀策略</span>
+                        <span class="px-3.5 py-1 rounded-full bg-rose-100/90 text-rose-800 text-sm font-semibold border border-rose-200">🧠 高階思維</span>
+                        <span class="px-3.5 py-1 rounded-full bg-emerald-100/90 text-emerald-800 text-sm font-semibold border border-emerald-200">🎯 HKAT 破題</span>
+                        <span class="px-3.5 py-1 rounded-full bg-amber-100/90 text-amber-900 text-sm font-semibold border border-amber-200">📖 詞彙與寫作寶庫</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5 Main Navigation Tabs -->
+        <nav class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 no-print" aria-label="主導覽列">
+            <button onclick="switchMainTab('tab1')" id="btn-tab1" class="nav-tab active px-4 py-3.5 bg-white/90 text-purple-900 border border-purple-200 text-base flex items-center justify-center gap-1.5">
+                <span>🚀</span><span>終極破題攻略</span>
+            </button>
+            <button onclick="switchMainTab('tab2')" id="btn-tab2" class="nav-tab px-4 py-3.5 bg-white/90 text-purple-900 border border-purple-200 text-base flex items-center justify-center gap-1.5">
+                <span>👩🏻‍🏫</span><span>家長詳細筆記</span>
+            </button>
+            <button onclick="switchMainTab('tab3')" id="btn-tab3" class="nav-tab px-4 py-3.5 bg-white/90 text-purple-900 border border-purple-200 text-base flex items-center justify-center gap-1.5">
+                <span>👧🏻</span><span>魔法書 &amp; 寫作坊</span>
+            </button>
+            <button onclick="switchMainTab('tab4')" id="btn-tab4" class="nav-tab px-4 py-3.5 bg-white/90 text-purple-900 border border-purple-200 text-base flex items-center justify-center gap-1.5">
+                <span>📚</span><span>詞彙與句式寶庫</span>
+            </button>
+            <button onclick="switchMainTab('tab5')" id="btn-tab5" class="nav-tab col-span-2 sm:col-span-1 px-4 py-3.5 bg-white/90 text-purple-900 border border-purple-200 text-base flex items-center justify-center gap-1.5">
+                <span>📝</span><span>小偵探挑戰站</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto mt-6 px-4 md:px-6">
+
+        <!-- ================================================== -->
+        <!-- TAB 1: 🚀 終極破題攻略                              -->
+        <!-- ================================================== -->
+        <section id="tab1" class="tab-panel space-y-5">
+            <div class="magic-card p-5 md:p-6">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-purple-950 flex items-center gap-2">
+                            <span>🔍</span><span>題目照妖鏡（見到咩題目 → 即時出咩招！）</span>
+                        </h2>
+                        <p class="text-sm text-gray-600 mt-1">完整保留 P3 十一大閱讀思維神反射，再加齊 P4 HKAT 詞義、句義、段義、雙向 4 分長答與開放題必勝公式！</p>
+                    </div>
+                    <div class="w-full md:w-72">
+                        <input id="strategySearch" type="text" oninput="renderStrategies()" placeholder="🔎 搜尋關鍵字（如：反語、4分、轉折）" class="w-full px-4 py-2.5 rounded-2xl border border-purple-200 bg-purple-50/50 focus:outline-none focus:ring-2 focus:ring-purple-400 text-base">
+                    </div>
+                </div>
+                <div id="strategyFilterBar" class="flex flex-wrap gap-2">
+                    <button onclick="setStrategyFilter('ALL')" data-cat="ALL" class="pill-btn active px-4 py-1.5 text-sm font-bold border border-purple-200 bg-purple-50 text-purple-800">全部招式 (16)</button>
+                    <button onclick="setStrategyFilter('HKAT_WORD_SENT')" data-cat="HKAT_WORD_SENT" class="pill-btn px-4 py-1.5 text-sm font-bold border border-rose-200 bg-rose-50 text-rose-800">詞義・句義 (HKAT)</button>
+                    <button onclick="setStrategyFilter('PARA_MAIN')" data-cat="PARA_MAIN" class="pill-btn px-4 py-1.5 text-sm font-bold border border-emerald-200 bg-emerald-50 text-emerald-800">段義・主旨</button>
+                    <button onclick="setStrategyFilter('CHAR_THINK')" data-cat="CHAR_THINK" class="pill-btn px-4 py-1.5 text-sm font-bold border border-amber-200 bg-amber-50 text-amber-900">性格・動機・思維</button>
+                    <button onclick="setStrategyFilter('REV_RHET')" data-cat="REV_RHET" class="pill-btn px-4 py-1.5 text-sm font-bold border border-sky-200 bg-sky-50 text-sky-800">反向「不是」與修辭</button>
+                    <button onclick="setStrategyFilter('LONG_OPEN')" data-cat="LONG_OPEN" class="pill-btn px-4 py-1.5 text-sm font-bold border border-fuchsia-200 bg-fuchsia-50 text-fuchsia-800">短答・雙向4分・開放題</button>
+                </div>
+            </div>
+
+            <div id="strategyCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-5"></div>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- TAB 2: 👩🏻‍🏫 家長詳細筆記                              -->
+        <!-- ================================================== -->
+        <section id="tab2" class="tab-panel hidden space-y-5">
+            <div class="magic-card p-5 md:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-purple-50 to-rose-50">
+                <div>
+                    <h2 class="text-2xl font-bold text-purple-950">👩🏻‍🏫 家長詳細教學與對卷筆記</h2>
+                    <p class="text-sm text-gray-600 mt-1">融合【長河閱讀＋樂思高階思維】雙引擎及【躍思＋教圖 HKAT】評分準則與避雷清單，點擊各章節可收合或展開。</p>
+                </div>
+                <button onclick="window.print()" class="no-print shrink-0 px-5 py-2.5 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm shadow-md transition flex items-center gap-2 self-start sm:self-auto">
+                    <span>🖨️</span><span>列印家長筆記</span>
+                </button>
+            </div>
+
+            <!-- Section 1: HKAT Specs -->
+            <details open class="magic-card p-5 md:p-6 group">
+                <summary class="cursor-pointer font-bold text-xl text-purple-900 flex items-center justify-between">
+                    <span>📊 一、HKAT (Pre-S1) 小四中文全卷規格與時間分配</span>
+                    <span class="text-purple-400 text-base no-print">▼</span>
+                </summary>
+                <div class="mt-4 space-y-4 text-gray-800">
+                    <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-200">
+                        <p class="font-bold text-purple-900">⏱️ 全卷總計：50 分鐘｜共 100 分｜共 33 題（所有答案必須寫在答題紙上）</p>
+                        <ul class="list-disc pl-6 mt-2 space-y-1 text-base">
+                            <li><strong>聆聽測驗（第 1–10 題）：</strong>兩篇話語共 <strong>22 分</strong>（每篇 11 分），作答時間 <strong>10 分鐘</strong>（錄音只播放一次）。</li>
+                            <li><strong>讀寫測驗（第 11–33 題）：</strong>閱讀範疇 <strong>43 分</strong> ＋ 寫作範疇 <strong>35 分</strong> ＝ 78 分，合共 <strong>40 分鐘</strong>（建議閱讀控制在 25 分鐘內，留足 15 分鐘寫作及檢查）。</li>
+                        </ul>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200">
+                            <h4 class="font-bold text-sky-900 mb-2">📖 閱讀範疇題量與配分（43 分）</h4>
+                            <ol class="list-decimal pl-5 space-y-1.5 text-base">
+                                <li><strong>詞義辨析（第 11–12 題）：</strong>共 2 題，每題 1 分（2 分）。四選一近義二字詞或四字詞配詞成句。</li>
+                                <li><strong>句義辨析（第 13–16 題）：</strong>共 4 題，每題 1 分（4 分）。考中心思想、作者看法、四字詞概括、深層詞義。</li>
+                                <li><strong>段義理解（第 17–20 題）：</strong>共 4 題，每題 2 分（8 分）。歸納記敘、描寫、說明、議論、抒情段落大意。</li>
+                                <li><strong>篇章理解（第 21–32 題）：</strong>共 2 篇（通常一篇記敘抒情＋一篇說明），合共 12 題佔 <strong>29 分</strong>（選擇題每題 2 分、短答題 2–4 分、開放題 3–4 分、詞語擷取題 2 分）。</li>
+                            </ol>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200">
+                            <h4 class="font-bold text-rose-900 mb-2">✍️ 寫作範疇兩種考卷規格（35 分）</h4>
+                            <ul class="list-disc pl-5 space-y-2 text-base">
+                                <li><strong>單題制（現時最常見，第 33 題）：</strong>寫一篇 <strong>220 至 300 字</strong>短文（標點計算在內），佔 <strong>35 分</strong>。<br>
+                                <span class="text-sm text-rose-800">評分比重：內容 15 分 ＋ 文句用語 10 分 ＋ 結構 7 分 ＋ 標點 3 分。</span></li>
+                                <li><strong>雙題制（部分年份／練習卷）：</strong><br>
+                                ・<strong>短文一：</strong>70–100 字（情境選擇／對話立場／新聞讀後感），佔 <strong>14 分</strong>（內容 6＋結構行文 6＋標點 2）。<br>
+                                ・<strong>短文二：</strong>120–200 字（記敘／說明短文），佔 <strong>22–26 分</strong>。</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 2: Dual Engine -->
+            <details open class="magic-card p-5 md:p-6">
+                <summary class="cursor-pointer font-bold text-xl text-purple-900 flex items-center justify-between">
+                    <span>🧠 二、保留精華：長河閱讀實戰 ＋ 樂思高階思維雙引擎</span>
+                    <span class="text-purple-400 text-base no-print">▼</span>
+                </summary>
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
+                        <h4 class="font-bold text-amber-900 text-lg">🌊 長河系列：閱讀基本功五大支柱</h4>
+                        <ul class="list-disc pl-5 space-y-1.5 text-base">
+                            <li><strong>文體與手法雷達：</strong>分清記敘（六要素＋倒敘法）、描寫（開首形容詞營造氣氛，如「黑溜溜、詭異、狠狠」營造蝙蝠陰森形象）、說明（生活習性／功能）、議論、抒情；實用文留意書信祝頌語、電郵主題欄；善用<strong>對比突顯</strong>（以其他盆栽垂頭對比仙人掌頑強）。</li>
+                            <li><strong>取捨法歸納主旨：</strong>刪去開頭引子、次要例子（如引《水滸傳》高俅只為證明足球源於中國）與襯托，保留核心主旨。</li>
+                            <li><strong>列表歸納法：</strong>把人物多項事跡列成「事例 → 性格」對照表，一目了然。</li>
+                            <li><strong>深層推斷：</strong>結合「人物行為分析」＋「文章主旨」推斷言外之意。</li>
+                            <li><strong>圖文結合鐵律：</strong>只可根據文中明確提到的線索判斷，<strong>嚴禁自行加入文中沒有的生活常識</strong>！</li>
+                        </ul>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-2">
+                        <h4 class="font-bold text-emerald-900 text-lg">💡 樂思系列：高階思維三大層次</h4>
+                        <ul class="list-disc pl-5 space-y-1.5 text-base">
+                            <li><strong>第一層 資料整理：</strong>六何法（5W1H：時、地、人、事、因、果）、特點列舉、<strong>層級樹狀圖</strong>（分清大類與小類，如「羊種」只是動物下的一小類）、<strong>時序線</strong>（提防倒敘插隊）。</li>
+                            <li><strong>第二層 深入分析：</strong><strong>韋恩圖</strong>比較異同（今昔外貌雙邊對比）、<strong>正反天平</strong>（權衡利弊作答開放題）、<strong>環狀思考</strong>（壞習慣一再重複形成惡性循環）、<strong>全面探究</strong>（找齊內在意志＋外在良師多因一果）。</li>
+                            <li><strong>第三層 推測與創意：</strong><strong>後果預測</strong>（性格＋常識＝結局）、<strong>後續發展</strong>（即時 → 短期 → 長期影響）、<strong>奇妙關係</strong>（找本體與喻體共通點）、<strong>另類思考</strong>（死局中用身邊物品創意替代）。</li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 3: 7 Traps -->
+            <details open class="magic-card p-5 md:p-6">
+                <summary class="cursor-pointer font-bold text-xl text-rose-900 flex items-center justify-between">
+                    <span>⚠️ 三、HKAT 7 大失分陷阱「避雷清單」（家長對卷必查）</span>
+                    <span class="text-rose-400 text-base no-print">▼</span>
+                </summary>
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-3.5 text-base">
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <span class="font-bold text-rose-800">1. 無中生有（自行腦補）：</span>常識上看似合理，但原文隻字未提！例：原文無提「胡亂服成藥有反效果」、無提寵物店「欺壓或強迫職員打針」、無提媽媽買球鞋是「為了省錢」。
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <span class="font-bold text-rose-800">2. 過度延伸／誇大字眼：</span>把原文效果放大！例：「綠色飲食有益健康」≠ 令人<strong>更長壽</strong>；「喝水助退燒」≠ 令人<strong>不藥而癒</strong>。
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <span class="font-bold text-rose-800">3. 範圍與概念偷換：</span>最陰險！例：綿羊是數量最多的「<strong>羊種</strong>」≠ 最多的「<strong>動物</strong>」；香港是最大魚翅「<strong>轉口站</strong>」≠ 最多人吃魚翅；藥粉「<strong>吹入鼻腔</strong>」≠ 口服。
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <span class="font-bold text-rose-800">4. 時間線與因果錯位：</span>例：「心事重重」在<strong>拉票前</strong>（怕無人投），認識自身不足在<strong>落選後</strong>；打噴嚏肌肉收縮直接令肌肉<strong>放鬆</strong>（而非排出病菌或急救甦醒）。
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <span class="font-bold text-rose-800">5. 張冠李戴（混淆人物／對象）：</span>例：把欣琳講「視藝課塗壁畫」當成智成的想法；問對「司機」最有用應選<strong>夜行鏡</strong>而非人人可戴的太陽眼鏡；把「餵爸媽吃奶糖」看錯成「餵弟弟」。
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200">
+                        <span class="font-bold text-rose-800">6. 以偏概全（只蓋半邊）：</span>段義或句義四個選項都在文中出現過，但三個只講前半句鋪墊或只講並列結構其中一邊（如只講玻璃外牆好處，漏了光污染弊端）。
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 md:col-span-2">
+                        <span class="font-bold text-rose-800">7. 答非所問（觀點題 0 分重災區）：</span>題目問「欣琳舉某例子回應智成的<strong>哪一個觀點</strong>？」，若只答「智成藝術天分不高」<strong>得 0 分</strong>！必須答出完整觀點：「<strong>塗顏色需要藝術天分／不懂塗色會破壞壁畫</strong>」（或「一張小字條顯得不夠誠意」）。
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 4: Socratic & Listening Tips -->
+            <details open class="magic-card p-5 md:p-6">
+                <summary class="cursor-pointer font-bold text-xl text-purple-900 flex items-center justify-between">
+                    <span>💬 四、家長伴讀：蘇格拉底 3 步引導提問法 &amp; 日常聆聽心法</span>
+                    <span class="text-purple-400 text-base no-print">▼</span>
+                </summary>
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-base">
+                    <div class="p-4 rounded-2xl bg-purple-50/80 border border-purple-200">
+                        <h4 class="font-bold text-purple-900 mb-2">🪄 教女不傷感情：蘇格拉底 3 問（唔直接開估）</h4>
+                        <ol class="list-decimal pl-5 space-y-2">
+                            <li><strong>搵轉彎位：</strong>「呢句入面邊個連接詞係『紅綠燈轉彎位』？（引導佢圈出『但係／卻／不過／其實／因此』，睇後半句！）」</li>
+                            <li><strong>遮選項講人話：</strong>「先用手遮住 A B C D，用你自己一句廣東話講下：作者寫呢段嘢其實想勸人做乜嘢？」</li>
+                            <li><strong>核對主角與時空：</strong>「題目問緊邊個人？呢件事係『三年前回憶』定係『今日重遇』發生㗎？」</li>
+                        </ol>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-teal-50/80 border border-teal-200">
+                        <h4 class="font-bold text-teal-900 mb-2">👂 日常聆聽筆記 4 大心法（平時做練習用）</h4>
+                        <ol class="list-decimal pl-5 space-y-1.5">
+                            <li><strong>播音前黃金 5 秒：</strong>每題用 5 秒圈出「不是」、人物名及特定對象（如司機、樓頂綠化）。</li>
+                            <li><strong>反面推敲法：</strong>問「買球鞋的目的」，留心聽媽媽數落「皮鞋的缺點（硬、無彈力、唔透氣）」，反過來就係球鞋優點！</li>
+                            <li><strong>符號單詞速記：</strong>善用試卷右側「摘記要點欄」，只寫單字＋箭嘴（如 `皮鞋✕硬 → 球鞋✓軟`），切忌寫完整長句。</li>
+                            <li><strong>列舉題寫足項數：</strong>要求舉兩項就寫最穩陣兩項（3 分題對一項得 2 分、兩項 3 分）。</li>
+                        </ol>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Section 5: Foundation Extra Question Types -->
+            <details open class="magic-card p-5 md:p-6">
+                <summary class="cursor-pointer font-bold text-xl text-purple-900 flex items-center justify-between">
+                    <span>🛠️ 五、附加語文基礎題型速查（縮句・標點・排句・文章要點）</span>
+                    <span class="text-purple-400 text-base no-print">▼</span>
+                </summary>
+                <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-base">
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <p class="font-bold text-slate-900">✂️ 1. 縮簡句子</p>
+                        <p class="mt-1">只保留<strong>「主語（誰／甚麼）＋ 核心意思（做甚麼／怎樣）」</strong>，刪去地點修飾（如「位於校舍四樓的」）及誇張補充句（如「連放下原子筆的聲音也聽得一清二楚」→ 只留「<strong>考場異常安靜。</strong>」）。</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <p class="font-bold text-slate-900">🔣 2. 標點符號運用</p>
+                        <p class="mt-1">・<strong>破折號（——）：</strong>聲音延續不斷（如「鈴——火警鐘聲響起」）。<br>・<strong>省略號（……）：</strong>列舉未盡（配「多不勝數」）或發抖說話斷續（「可……可以給我熱水嗎？」）。<br>・<strong>書名號（《 》）：</strong>電影、書本、報章名稱（切勿誤用引號「 」）。</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <p class="font-bold text-slate-900">🚂 3. 排句成段</p>
+                        <p class="mt-1">先鎖定段落主語，再按<strong>「事情先後時序」</strong>（祖母生病 → 妹妹探望不去玩 → 爸媽欣慰稱讚）或<strong>「經歷 → 領悟道理 → 解釋道理 → 日後決心」</strong>邏輯排列。</p>
+                    </div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <p class="font-bold text-slate-900">📋 4. 文章要點篩選</p>
+                        <p class="mt-1">緊扣文題關鍵詞！如寫《我最敬佩的人》（只寫一人），必須刪去「解釋『敬佩』的意思」及「列舉其他令我敬佩的人」；寫《參加課外活動的好處》要刪去「參加太多會影響學業」。</p>
+                    </div>
+                </div>
+            </details>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- TAB 3: 👧🏻 囡囡的魔法書 & 寫作坊                     -->
+        <!-- ================================================== -->
+        <section id="tab3" class="tab-panel hidden space-y-5">
+            <!-- Sub-pills -->
+            <div class="magic-card p-4 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchTab3Sub('props')" id="sub3-props-btn" class="pill-btn active px-5 py-2 font-bold text-base border border-purple-200 bg-purple-50 text-purple-800">✨ 魔法道具屋 (14 件法寶)</button>
+                    <button onclick="switchTab3Sub('writer')" id="sub3-writer-btn" class="pill-btn px-5 py-2 font-bold text-base border border-rose-200 bg-rose-50 text-rose-800">✍️ HKAT 短文寫作魔法積木坊</button>
+                </div>
+                <span class="text-sm text-purple-700 font-semibold">點擊道具卡睇口訣，或切換去寫作坊玩原稿紙積木！</span>
+            </div>
+
+            <!-- SUB-SECTION 3A: 14 Magic Props -->
+            <div id="sub3-props" class="space-y-4">
+                <div id="magicPropsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </div>
+
+            <!-- SUB-SECTION 3B: HKAT Writing Builder -->
+            <div id="sub3-writer" class="hidden space-y-5">
+                <div class="magic-card p-5 md:p-6 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="text-2xl font-bold text-purple-950">✍️ HKAT 短文寫作魔法積木坊（連標點原稿紙計數器）</h3>
+                            <p class="text-sm text-gray-600">揀一條真題題型，點擊下面嘅「句式積木」同「靚詞寶石」就會自動插入文章，寫完仲可以對照高分範文！</p>
+                        </div>
+                    </div>
+
+                    <!-- Archetype Selector -->
+                    <div>
+                        <label class="block text-sm font-bold text-purple-900 mb-2">📌 選擇 HKAT 六大常考寫作題型：</label>
+                        <div id="writingArchetypeBtns" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+                    </div>
+
+                    <!-- Current Prompt Box -->
+                    <div id="writingPromptBox" class="p-4 rounded-2xl bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 space-y-2"></div>
+
+                    <!-- Clickable Sentence Frames & Good Words -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                        <div class="p-4 rounded-2xl bg-sky-50/80 border border-sky-200">
+                            <p class="text-sm font-bold text-sky-900 mb-2">🧱 點擊插入「高分句式積木」：</p>
+                            <div id="sentenceChipsBox" class="flex flex-wrap gap-2"></div>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+                            <p class="text-sm font-bold text-emerald-900 mb-2">💎 點擊插入「主題四字詞／連接詞」：</p>
+                            <div id="wordChipsBox" class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </div>
+
+                    <!-- Grid Paper Textarea + Live Counter -->
+                    <div class="space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-bold text-purple-950">📝 原稿紙寫作區（HKAT 規定：標點符號計算在字數內！）</span>
+                            <div class="flex items-center gap-2">
+                                <span id="charCountBadge" class="px-4 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300">目前字數：0 字（連標點）</span>
+                                <button onclick="copyEssayText()" class="px-3 py-1 rounded-xl bg-purple-100 hover:bg-purple-200 text-purple-800 text-sm font-bold">📋 複製文章</button>
+                                <button onclick="clearEssayText()" class="px-3 py-1 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-bold">🗑️ 清空</button>
+                            </div>
+                        </div>
+                        <textarea id="essayTextarea" rows="8" oninput="updateWritingStats()" placeholder="喺呢度開始寫作，或者撳上面嘅句式積木幫你開頭啦……" class="grid-textarea w-full rounded-2xl border-2 border-purple-200 focus:outline-none focus:border-purple-500 text-lg text-gray-800"></textarea>
+                    </div>
+
+                    <!-- Self-check Checklist + Sample Toggle -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+                            <h4 class="font-bold text-amber-950">✅ 寫完自己剔一剔（高分自檢清單）：</h4>
+                            <label class="flex items-center gap-2.5 cursor-pointer text-base">
+                                <input type="checkbox" class="w-5 h-5 accent-purple-600 rounded">
+                                <span>1. 首段有冇<strong>開門見山</strong>點題或寫明立場／選擇？</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer text-base">
+                                <input type="checkbox" class="w-5 h-5 accent-purple-600 rounded">
+                                <span>2. 內容切題無離題？（如未舉行的活動無誤寫事後感受）</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer text-base">
+                                <input type="checkbox" class="w-5 h-5 accent-purple-600 rounded">
+                                <span>3. 用咗至少 <strong>2 個四字詞</strong>及不同句式（如不但…還…）？</span>
+                            </label>
+                            <label class="flex items-center gap-2.5 cursor-pointer text-base">
+                                <input type="checkbox" class="w-5 h-5 accent-purple-600 rounded">
+                                <span>4. 標點符號置中正確（無亂用逗號一逗到底）兼無錯別字？</span>
+                            </label>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-purple-950">🌟 老師評卷室：一般示例 vs 高分範文</h4>
+                                <p class="text-sm text-gray-600 mt-1">寫完之後打開對照一下，睇下高分範文點樣用「比喻、過渡詞、詳略得宜、諺語結尾」攞滿分！</p>
+                            </div>
+                            <button onclick="toggleSampleComparison()" id="toggleSampleBtn" class="mt-3 w-full py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-500 text-white font-bold shadow hover:opacity-95 transition">
+                                👀 展開「一般示例 vs 高分範文點評」
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Sample Comparison Panel -->
+                    <div id="sampleComparisonPanel" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4 pt-2"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- TAB 4: 📚 詞彙與句式寶庫                            -->
+        <!-- ================================================== -->
+        <section id="tab4" class="tab-panel hidden space-y-5">
+            <div class="magic-card p-5 md:p-6 space-y-4">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl font-bold text-purple-950">📚 P.3–P.6 詞彙、近義詞與寫作句式寶庫</h2>
+                        <p class="text-sm text-gray-600">完整收錄 50 個性格詞、50 個故事道理、20 組 HKAT 必考近義詞辨析及寫作八大主題好詞！可按 ⭐ 收藏重點詞彙。</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <input id="vaultSearch" type="text" oninput="renderVault()" placeholder="🔎 搜尋詞語或解釋…" class="px-4 py-2 rounded-2xl border border-purple-200 bg-purple-50/50 focus:outline-none focus:ring-2 focus:ring-purple-400 text-base w-56 sm:w-64">
+                        <button onclick="openFlashcardModal()" class="px-4 py-2.5 rounded-2xl bg-gradient-to-r from-amber-500 to-rose-500 text-white font-bold text-sm shadow-md hover:opacity-95 transition flex items-center gap-1.5">
+                            <span>🎴</span><span>隨機抽 5 張閃卡特訓</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Vault Sub-tabs -->
+                <div id="vaultSubTabs" class="flex flex-wrap gap-2">
+                    <button onclick="switchVaultTab('char50')" data-vtab="char50" class="pill-btn active px-4 py-1.5 text-sm font-bold border border-purple-200 bg-purple-50 text-purple-800">🌟 50個性格詞</button>
+                    <button onclick="switchVaultTab('moral50')" data-vtab="moral50" class="pill-btn px-4 py-1.5 text-sm font-bold border border-emerald-200 bg-emerald-50 text-emerald-800">💡 50個故事道理</button>
+                    <button onclick="switchVaultTab('syn20')" data-vtab="syn20" class="pill-btn px-4 py-1.5 text-sm font-bold border border-rose-200 bg-rose-50 text-rose-800">🔍 HKAT近義詞辨析 (20組)</button>
+                    <button onclick="switchVaultTab('write8')" data-vtab="write8" class="pill-btn px-4 py-1.5 text-sm font-bold border border-sky-200 bg-sky-50 text-sky-800">✍️ 寫作八大主題好詞與句式</button>
+                    <button onclick="switchVaultTab('starred')" data-vtab="starred" class="pill-btn px-4 py-1.5 text-sm font-bold border border-amber-300 bg-amber-50 text-amber-900">⭐ 我的收藏夾 (<span id="starCountSpan">0</span>)</button>
+                </div>
+            </div>
+
+            <div id="vaultContentArea" class="space-y-5"></div>
+        </section>
+
+        <!-- ================================================== -->
+        <!-- TAB 5: 📝 小偵探挑戰站                              -->
+        <!-- ================================================== -->
+        <section id="tab5" class="tab-panel hidden space-y-5">
+            <!-- Sub-mode selector -->
+            <div class="magic-card p-4 md:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="switchQuizMode('mc')" id="qmode-mc-btn" class="pill-btn active px-5 py-2 font-bold text-base border border-purple-200 bg-purple-50 text-purple-800">🎯 分類破案選擇題 (24 題＋錯題本)</button>
+                    <button onclick="switchQuizMode('long')" id="qmode-long-btn" class="pill-btn px-5 py-2 font-bold text-base border border-rose-200 bg-rose-50 text-rose-800">✍️ 長答與開放題「評卷雷達訓練場」(4 題)</button>
+                </div>
+                <div id="quizScoreBoard" class="px-4 py-1.5 rounded-2xl bg-purple-100 text-purple-900 font-bold text-sm self-start md:self-auto">
+                    🏆 已破案：0 / 24 題｜⭐ 錯題本：0 題
+                </div>
+            </div>
+
+            <!-- MODE 5A: 24 MC Questions -->
+            <div id="quizModeMC" class="space-y-5">
+                <div class="magic-card p-4 flex flex-wrap items-center justify-between gap-2">
+                    <div id="quizCatBar" class="flex flex-wrap gap-2">
+                        <button onclick="setQuizFilter('ALL')" data-qcat="ALL" class="pill-btn active px-3.5 py-1.5 text-sm font-bold border border-purple-200 bg-purple-50 text-purple-800">全部 (24)</button>
+                        <button onclick="setQuizFilter('詞義辨析')" data-qcat="詞義辨析" class="pill-btn px-3.5 py-1.5 text-sm font-bold border border-rose-200 bg-rose-50 text-rose-800">詞義辨析 (6)</button>
+                        <button onclick="setQuizFilter('句義辨析')" data-qcat="句義辨析" class="pill-btn px-3.5 py-1.5 text-sm font-bold border border-amber-200 bg-amber-50 text-amber-900">句義辨析 (6)</button>
+                        <button onclick="setQuizFilter('段義理解')" data-qcat="段義理解" class="pill-btn px-3.5 py-1.5 text-sm font-bold border border-emerald-200 bg-emerald-50 text-emerald-800">段義理解 (6)</button>
+                        <button onclick="setQuizFilter('篇章與思維')" data-qcat="篇章與思維" class="pill-btn px-3.5 py-1.5 text-sm font-bold border border-sky-200 bg-sky-50 text-sky-800">篇章與高階思維 (6)</button>
+                        <button onclick="setQuizFilter('MISTAKE')" data-qcat="MISTAKE" class="pill-btn px-3.5 py-1.5 text-sm font-bold border border-red-300 bg-red-50 text-red-800">⭐ 錯題本 (<span id="mistakeTabCount">0</span>)</button>
+                    </div>
+                    <button onclick="resetQuizProgress()" class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold">🔄 重置作答狀態</button>
+                </div>
+
+                <div id="mcQuestionsContainer" class="space-y-4"></div>
+            </div>
+
+            <!-- MODE 5B: Short-Answer & Open Question Detector -->
+            <div id="quizModeLong" class="hidden space-y-5">
+                <div class="magic-card p-5 bg-gradient-to-r from-rose-50 to-amber-50 border-rose-200">
+                    <h3 class="text-xl font-bold text-rose-950">✍️ 長答與開放題「評卷雷達訓練場」</h3>
+                    <p class="text-sm text-gray-700 mt-1">HKAT 篇章理解最關鍵嘅搶分位！試下用<strong>自己嘅文字</strong>作答，再撳<strong>「🔍 啟動評卷雷達自檢」</strong>，系統會自動幫你檢查：① 有冇原句直抄超過 18 字、② 雙邊要素有冇齊全、③ 開放題有冇立場＋原因！</p>
+                </div>
+                <div id="longQuestionsContainer" class="space-y-5"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // =====================================================================
+        // DATA 1: 16 QUESTION-CRACKING STRATEGIES (TAB 1)
+        // =====================================================================
+        const STRATEGIES = [
+            {
+                id: 1,
+                cats: ['CHAR_THINK', 'REV_RHET'],
+                badge: '🚂 時序與倒敘',
+                ask: '「請排列以下事件的先後次序」／「下列哪一項不屬於作者的回憶片段？」',
+                tool: '時序線 ＋ 倒敘雷達',
+                action: '圈出選項關鍵詞在文中定位先後；特別小心首段「回想三年前／看着這本印上我名字的書想起…」的倒敘陷阱！分清哪些是「昔日回憶」，哪些是「今天／今年重遇」發生的事。',
+                formula: '⚠️ 避雷鐵律：現在發生的事（如「今天上前向女警道謝」、「今年在校友會看方姨湊孫短片」）絕不屬於回憶片段！'
+            },
+            {
+                id: 2,
+                cats: ['PARA_MAIN', 'REV_RHET'],
+                badge: '🌳 層級與範圍',
+                ask: '「這篇文章介紹了哪幾類 xxx？它們有甚麼分別？」／「下列哪一項描述正確？」',
+                tool: '層級分類（樹狀圖）＋ 限定詞放大鏡',
+                action: '把大類別和小類別分層畫出，看清包含關係與限定字眼，切勿被偷換範圍！',
+                formula: '⚠️ 避雷實例：原文寫綿羊是「世界上數量最多的羊種」（只限羊的品種），絕不等於「全世界數量最多的動物」！'
+            },
+            {
+                id: 3,
+                cats: ['CHAR_THINK', 'LONG_OPEN'],
+                badge: '🔍 性格分析',
+                ask: '「主角是個怎樣的人？試舉例說明。」',
+                tool: '行為分析法 ＋ 事例歸納表',
+                action: '圈出主角的言行反應：被奶奶錯怪不反駁還道歉＝脾氣好／溫和孝順；診所照顧生病作者＝細心；被取笑普通話仍一笑置之努力練習＝好學大度。',
+                formula: '✍️ 滿分句式：「我認為主角是個（性格形容詞）的人，因為文中提到他（用自己文字概括具體事例，勿原句照抄）。」'
+            },
+            {
+                id: 4,
+                cats: ['CHAR_THINK', 'LONG_OPEN'],
+                badge: '⚖️ 今昔雙邊對比',
+                ask: '「這兩個東西／人物在以前和現在的外貌有甚麼不同？（3–4分）」',
+                tool: '異同比較（韋恩圖）＋ 今昔雙邊對照',
+                action: 'HKAT 必考題（如女警、圖書館方姨、公園園丁張叔叔）！先圈出回憶段落的外貌，再圈出重遇段落的外貌。',
+                formula: '🚨 評分鐵律：必須同時寫齊「以前的外貌（如頭髮烏黑、背脊筆直）」＋「現在的外貌（如一頭銀絲、滿臉皺紋、腰不能挺直）」，只寫一邊不給滿分！'
+            },
+            {
+                id: 5,
+                cats: ['CHAR_THINK'],
+                badge: '🔮 結局預測',
+                ask: '「你認為結局會怎樣？」／「故事接下來會怎樣發展？」',
+                tool: '後果預測公式 ＋ 種子成長記',
+                action: '把「主角性格特質（如貪心／驕傲／知錯能改）」＋「生活常識因果（貪心會失信沒朋友）」相加，推算即時、短期或長期後果。',
+                formula: '✍️ 滿分句式：「我認為主角最後會（合理結局），因為他（性格或行為表現），長此下去自然會（合理推論）。」'
+            },
+            {
+                id: 6,
+                cats: ['PARA_MAIN'],
+                badge: '📿 全文主旨',
+                ask: '「這篇文章的主旨是甚麼？」／「本文主要抒發甚麼情懷？」',
+                tool: '六何法 (5W1H) ＋ 珍珠串聯歸納法',
+                action: '記敘抒情文重點看「末段點題抒情句」（如感激方姨教導不輕易放棄／讚揚警察無私幫助）；說明文把各段大意串成珍珠頸鏈，看大部分篇幅圍繞甚麼（如介紹導盲犬的工作／蝙蝠的生活習性）。',
+                formula: '⚠️ 避雷提示：只講單一段落細節（如只講蝙蝠外形或只講導盲犬受歧視）的選項屬於以偏概全，必選最全面一項！'
+            },
+            {
+                id: 7,
+                cats: ['CHAR_THINK'],
+                badge: '🧠 動機與側寫',
+                ask: '「為甚麼主角要這樣做？（原因／目的）」',
+                tool: '動機解碼器 ＋ 前後文聯繫 ＋ 旁人側寫',
+                action: '找主角怕甚麼或想達成甚麼！① 聯繫前文：鷹媽媽毀巢驅趕小鷹，結合前文幼時細心呵護 → 目的是讓小鷹學習獨立（看似無情卻充滿母愛）；② 旁人側寫：診所病人覺得「小小感冒用得着這麼緊張嗎」→ 側寫爸爸滿頭大汗是因着急緊張！',
+                formula: '✍️ 滿分句式：「因為他擔心／希望（內心動機或目的），所以作出（文中行為）。」'
+            },
+            {
+                id: 8,
+                cats: ['CHAR_THINK'],
+                badge: '🔄 惡性循環',
+                ask: '「主角有甚麼壞習慣？為甚麼最後會失敗？」',
+                tool: '環狀思考（惡性循環圖）',
+                action: '找出主角不斷重複的錯誤行為（如一再拖延溫習、一再撒謊掩飾），看它如何像滾雪球般令問題惡化。',
+                formula: '✍️ 滿分句式：「因為主角一而再、再而三地（重複壞習慣），形成惡性循環，最終導致（失敗後果）。」'
+            },
+            {
+                id: 9,
+                cats: ['REV_RHET', 'LONG_OPEN'],
+                badge: '✨ 比喻奇妙關係',
+                ask: '「文中把 A 比喻為 B（如電腦和電／好兄弟），為甚麼？這段描寫好在哪裏？（3分）」',
+                tool: '奇妙關係（尋找本體與喻體共通點）',
+                action: 'HKAT 常考 3 分題！先寫出 A 的作用與 B 的作用有甚麼共通點（佔 2 分），再點明兩者的關係（佔 1 分）。',
+                formula: '✍️ 滿分句式：「因為水是身體維持運作的來源，正如電是電腦運作的來源一樣（2分）；兩者同樣密不可分，缺一不可（1分）。」'
+            },
+            {
+                id: 10,
+                cats: ['CHAR_THINK', 'LONG_OPEN'],
+                badge: '🧩 多因一果',
+                ask: '「主角成功的因素有哪些？（多項／句義概括）」',
+                tool: '全面探究（內在原因 ＋ 外在原因）',
+                action: '檢查有否遺漏兩大維度：① 內在因素（個人鋼鐵般意志、堅定決心、日夜奮鬥）＋ ② 外在因素（啟蒙老師循循善誘、家人支持）。',
+                formula: '💡 破題提示：若句子同時提到老師教導與個人苦練，主旨應選「成功因素」而非只選「喜獲良師」或「意志堅定」。'
+            },
+            {
+                id: 11,
+                cats: ['CHAR_THINK', 'LONG_OPEN'],
+                badge: '💡 創意解難',
+                ask: '「如果是你，你會怎樣解決這個難題？」',
+                tool: '另類思考（常識解難 vs 死局創意替代）',
+                action: '一般情況用安全常識解難；若身處沒有工具的困境（如沒有足球、被困野外），就觀察環境有甚麼物品可替代原本工具。',
+                formula: '✍️ 滿分句式：「我會利用身邊的（現有物品）來代替（原本工具），例如……這樣便能順利解決問題。」'
+            },
+            {
+                id: 12,
+                cats: ['HKAT_WORD_SENT'],
+                badge: '🎯 HKAT 詞義辨析',
+                ask: '「括號內應該填入哪一個最適當的詞語？（1分）」',
+                tool: '近義詞四維過濾法',
+                action: '① 褒貶色彩：好評電影配褒義「緊湊」（忌貶義湊合）、討人喜歡配褒義「活潑」（忌頑皮／頑劣）、讚性能配褒義「超卓」（勝中性突出）；② 輕重與場合：父母對子女用「管束」（忌過重壓制）、排第一位用「首要」、姊弟間用「祕密」（忌國家級機密）；③ 固定搭配與免重複：實力「強勁」、「參考」資料、句中已有「價格」必選「低廉」（忌填廉價重複價字！）；④ 語法與轉折：後接助詞「着」配「談論」；見「可…卻…」選反義詞（無數 → 屈指可數）。',
+                formula: '⚡ 秒殺口訣：先定褒貶好定壞 → 再看對象夾唔夾 → 轉折關聯搵反義！'
+            },
+            {
+                id: 13,
+                cats: ['HKAT_WORD_SENT', 'REV_RHET'],
+                badge: '🎯 HKAT 句義辨析',
+                ask: '「上面一句主要說明／主要寫作者……（1分）」',
+                tool: '四步排除法 ＋ 四大複句重心 ＋ 修辭俗語解碼',
+                action: '先刪「錯解字義」→ 刪「只講字面表面義」→ 刪「過度腦補」→ 鎖定「深層弦外之音」！複句重心：① 轉折句（雖然…但/卻…）及 ② 讓步句（就算…也…）重心全在後半句；③ 條件句（只要平時多觀察…）看前半句條件（積累素材）；④ 因果句（…所以補習社人滿為患）看成因。',
+                formula: '🎭 修辭解碼：反問句（豈能馬虎？）反轉即立場（切忌敷衍）；引號表反語（普通話真「普通」＝水準差）；誇張還原（空氣擰出水＝極潮濕；火紅彤雲＝花開燦爛）。'
+            },
+            {
+                id: 14,
+                cats: ['PARA_MAIN'],
+                badge: '🎯 HKAT 段義理解',
+                ask: '「上面一段文字主要說明／描寫／記述……（2分）」',
+                tool: '中心句定位 ＋ 無中心句雙結構法',
+                action: '① 有中心句：看首句總述、尾句「因此」結論建議、中間「其實／不過」糾正錯誤觀念（如糾正風濕成因）或連串反問句（連問無校規怎學習＝校規存在的必要）；② 無中心句分兩種：A. 並列平行結構（如玻璃外牆好處與弊端、雷雨禁忌與危害、自由女神像多方面概況）→ 必須全面包晒兩邊！ B. 鋪墊遞進結構（前句講火警慌張或借書語氣只是鋪墊，最後一層「應怎麼做／被拒原因」才是核心）。',
+                formula: '⚠️ 體裁動詞核對：寫氣氛場景選「描寫情景」；邊走邊看選「記述經過」；純觀察無個人感受選「畢業典禮眾生相」。'
+            },
+            {
+                id: 15,
+                cats: ['LONG_OPEN'],
+                badge: '🪞 HKAT 雙向 4 分題',
+                ask: '「人物有哪些行為值得作者『亦敬亦愛』／『又喜愛又佩服』／『可敬可畏』？（4分）」',
+                tool: '左右分家舉例法 ＋ 嚴禁直抄鐵律',
+                action: '① 必須把兩個字拆開兩行作答（如第 1 點寫「敬／佩服」，第 2 點寫「愛／喜愛／畏」）；② 兩邊必須各舉文中不同的具體事例，並用自己文字改寫！',
+                formula: '🚨 扣分警報：若兩邊舉了同一個重複例子，評卷準則規定最多只給 2 分！原句一字不漏照抄亦會扣分！'
+            },
+            {
+                id: 16,
+                cats: ['LONG_OPEN', 'REV_RHET'],
+                badge: '⚖️ 開放題 & 搵詞題',
+                ask: '「你認為棚屋值得保留嗎？為甚麼？（3分）」／「文中哪一個詞語有 xxx 的意思？（2分）」',
+                tool: '1+2 立場公式 ＆ 釋義詞性對位法',
+                action: '【開放題 3 分】揀正或反皆可滿分！先寫明確立場（1 分：值得／不值得）＋ 抽取文中提及的優點或缺點作理據（2 分）。【詞語題 2 分】圈出釋義關鍵字（如「非常謹慎不敢疏忽」→ 小心翼翼；「不管怎樣辯白也說不清」→ 百口莫辯；「急着想見」→ 心急如焚），回指定段落核對詞性並零錯字寫出。',
+                formula: '✍️ 開放題萬用框：「我認為（值得／不值得），因為（結合文中優點或缺點用自己文字說明），所以……。」'
+            }
+        ];
+
+        // =====================================================================
+        // DATA 2: 14 MAGIC PROPS (TAB 3A)
+        // =====================================================================
+        const MAGIC_PROPS = [
+            { icon: '🎬', name: '1. 腦袋電影院', tag: '畫面想像', motto: '睇字變畫面，但導演千祈唔好自己加戲！', detail: '一邊讀文章一邊喺腦海播電影，感受角色表情同環境氣氛；但答「圖文題」或「是非題」時，劇本冇寫嘅嘢（常識腦補）絕對唔可以當真！' },
+            { icon: '📿', name: '2. 珍珠頸鏈', tag: '歸納主旨', motto: '每段大意係一粒珍珠，串埋一齊先係主旨頸鏈！', detail: '唔好淨係睇第一粒珍珠就估成條頸鏈！將第 2、3、4 段講嘅嘢串埋（例如棲息、回聲、繁殖、飲食），先知全文主旨係「介紹蝙蝠的生活習性」。' },
+            { icon: '🔍', name: '3. 性格透視鏡', tag: '行為睇性格', motto: '睇行為知性格：被鬧唔駁嘴＝溫和孝順；雙手捧奶糖＝珍惜！', detail: '作者唔會直接寫「佢好善良」，但會寫佢「見到山區貧童輟學心都碎了」。用透視鏡照一照動作同說話，性格即刻現形！' },
+            { icon: '🧠', name: '4. 動機解碼器', tag: '原因與目的', motto: '點解咁做？因為驚危險！或者想幫小鷹學獨立！', detail: '見到角色做奇怪行為（如鷹媽媽整爛個巢、園丁張叔叔突然關電鋸），問自己：佢想保護邊個？或者想幫對方達成咩目標？' },
+            { icon: '⚖️', name: '5. 天使魔鬼天平', tag: '開放立場題', motto: '左邊放優點，右邊放缺點，揀邊邊都得，最緊要有理據！', detail: '好似大澳棚屋（有特色人情味 vs 易火警污水）同仙人掌（易種防輻射 vs 有刺少開花），揀「值得」就抄左邊優點改寫，揀「不值得」就用右邊缺點，一樣滿分！' },
+            { icon: '🔮', name: '6. 未來水晶球', tag: '結局預測', motto: '主角性格 ＋ 生活常識 ＝ 預知未來結局！', detail: '驕傲輕視對手嘅人（驕兵必敗）＋ 唔肯練習 ＝ 比賽落敗；知錯能改努力練普通話嘅爸爸 ＝ 終有一天能流利溝通！' },
+            { icon: '🧩', name: '7. 超級拼圖手', tag: '全面探究', motto: '問「哪些原因」唔止一塊：搵齊內在努力 ＋ 外在幫忙！', detail: '年輕鋼琴家成功唔止靠「良師循循善誘（外在）」，仲靠自己「鋼鐵般意志日夜奮鬥（內在）」，兩塊拼圖合埋先係完整「成功因素」！' },
+            { icon: '🚂', name: '8. 時光小火車', tag: '時序與倒敘', motto: '排好先後次序，小心「回憶倒敘」車廂插隊！', detail: '睇清楚文章開頭係咪「今天經過餐館，想起幾年前…」！車頭同車尾係「今日現在」，中間車廂先係「童年回憶」，千祈唔好撈亂！' },
+            { icon: '🌱', name: '9. 種子成長記', tag: '後續發展', motto: '即時發芽 → 短期長葉 → 長期大樹影響！', detail: '分析一件事嘅影響可以分三步：即時（大家拍手讚好）→ 短期（校園變靚咗）→ 長期（同學對學校產生歸屬感）。' },
+            { icon: '🚦', name: '10. 轉折紅綠燈', tag: 'P4 HKAT 必備', motto: '見到「雖然…卻／不過／其實／因此」，後面先係真正主角！', detail: '前面講幾多好話都只係綠燈鋪路，一遇到「但／卻／不過／其實／因此」轉彎燈，後面嗰半句先係作者真正想講嘅重點同答案！' },
+            { icon: '🎭', name: '11. 反語照妖鏡', tag: 'P4 HKAT 必備', motto: '引號包住好話如「真『普通』」、「『五體投地』」，隨時係反話或特殊意思！', detail: '遊客聽唔明爸爸講普通話，作者話「您的普通話真『普通』」其實係反話（水準差）；對頑皮小貓『五體投地』係佩服牠的毅力！' },
+            { icon: '🪞', name: '12. 雙向分身鏡', tag: '4分長答神技', motto: '問「又敬又愛／可敬可畏」，左右分身各舉唔同例子，唔好撞款！', detail: '左邊鏡寫「敬」（如女警堅守崗位服務市民／方姨珍惜修補圖書），右邊鏡寫「愛／畏」（如溫柔安慰我／凌厲眼神訓斥吵鬧學生），兩邊例子唔撞款即攞足 4 分！' },
+            { icon: '✂️', name: '13. 縮句魔法剪', tag: '語文基礎', motto: '剪走長長修飾語同誇張尾巴，只留主角同核心動作！', detail: '「海堤上，遊人目不轉睛地注視着天上像蛋黃一樣橙紅的晚霞。」咔嚓剪走晒修飾語 → 只留「遊人注視着晚霞。」乾淨利落！' },
+            { icon: '🔄', name: '14. 改寫翻譯機', tag: '長答滿分鐵律', motto: '答長問答嚴禁原句照抄，換自己字眼講一次先攞滿分！', detail: '原文寫「我把奶糖放在口袋幾天，幾乎化掉才捨得吃」，翻譯機改寫成：「作者十分珍惜奶糖，每天只捨得吃一顆，甚至快融化才吃。」' }
+        ];
+
+        // =====================================================================
+        // DATA 3: 6 HKAT WRITING ARCHETYPES (TAB 3B)
+        // =====================================================================
+        const WRITING_ARCHETYPES = [
+            {
+                id: 'w1',
+                title: '1.【小短文 70–100字】多選一活動',
+                min: 70, max: 100,
+                prompt: '學校舉辦了三個暑期活動：(1)「博物館之旅」（遊覽歷史及海防博物館）、(2)「我是小農夫」（學習有機耕種及品嘗自種蔬菜）、(3)「舞出我天地」（學習拉丁舞）。你會參加哪一個？請用 70 至 100 字（連標點）寫出選擇並說明原因。（14分）',
+                tips: '審題避雷：只需寫你揀嗰一個活動同原因！千祈唔好逐一介紹晒三個活動，亦唔好寫舊年暑假點樣過！',
+                frames: ['我會參加「我是小農夫」，因為', '這個活動既可讓我……，又能……', '此外，在活動完結時，我還可以……', '由此可見，這是一項有益身心的活動。'],
+                words: ['大開眼界', '身輕體健', '融會貫通', '獲益良多', '品嘗', '鍛煉', '陶冶'],
+                basicSample: '我會參加「我是小農夫」，因為我很喜歡大自然。在這個活動中，我可以學習有機耕種，親自下田播種、除草和施肥。活動完結時，我還可以吃到自己種的蔬菜，我覺得非常開心和有意義。（85字）',
+                proSample: '我會參加「我是小農夫」，因為這個活動既可讓我學習有機耕種的知識，又有適量的體力勞動，讓我鍛煉身體，大開眼界。此外，在活動完結時，我還可以品嘗自己親手種植的蔬菜，體會農夫的辛勞，真是獲益良多！（98字）',
+                commentary: '✨ 高分點評：① 首句開門見山表明選擇；② 運用「既可……又有……」並列兩大好處；③ 用「此外」過渡並融入「大開眼界」、「品嘗」、「獲益良多」三個精準好詞，字數剛剛好落在 98 字！'
+            },
+            {
+                id: 'w2',
+                title: '2.【小短文 70–100字】對話立場／新聞讀後感',
+                min: 70, max: 100,
+                prompt: '甲同學認為應利用長假期報讀課程充實自己，不能浪費光陰；乙同學認為平時學習已很辛苦，長假期應徹底放鬆休息。你贊同哪一位？請用 70 至 100 字（連標點）說明理由。（亦可練習「港孩自理能力低」新聞讀後感）（14分）',
+                tips: '高分秘訣：第一句明確寫「我比較贊同甲／乙的看法」，再用「除了……外，還可……」兼顧休息與學習，說服力即刻大增！',
+                frames: ['我比較贊同甲的看法。因為', '我比較贊同乙的看法。因為', '假期的日子長，我們除了……外，還可……', '若我們在假期中也……，那不就失去了放假的意義嗎？'],
+                words: ['把握', '充實', '緊湊', '忙裏偷閒', '學海無涯', '無所事事', '揠苗助長'],
+                basicSample: '我贊同甲的看法。因為長假期有很多時間，如果每天在家裏無所事事，就會浪費寶貴的光陰。我們應該趁着假期多看課外書和學習新知識，令自己變得更聰明，下學期取得更好的成績。（84字）',
+                proSample: '我比較贊同甲的看法。所謂「學海無涯」，我們仍在學習階段，應抓緊時間充實自己。長假期的日子充足，我們除了可利用部分時間放鬆身心外，還可把握閒暇學習課堂以外的技能，這樣便不會虛度光陰了。（95字）',
+                commentary: '✨ 高分點評：① 引用四字詞「學海無涯」開展論點；② 用「除了……外，還可……」回應了乙同學對休息的關注，立論更全面成熟！'
+            },
+            {
+                id: 'w3',
+                title: '3.【小短文 70–100字】指定身份說服對方',
+                min: 70, max: 100,
+                prompt: '兒子志明生病了，但因為今天有小測，堅持想帶病上學做個勤奮堅毅的好學生。假設你是爸爸，請用 70 至 100 字（連標點）說服兒子生病不應上學。（14分）',
+                tips: '審題鐵律：必須代入「爸爸」身份語氣（用「你」稱呼兒子）！可從 ①個人健康、②學習成效、③環境衛生（傳染同學）構思理由。',
+                frames: ['志明，生病後勉強上學，不但不是……，而且還會……', '首先，你可能會把病菌……', '再者，生病了就要多休息，如果……，不是會更加耽誤學業嗎？'],
+                words: ['耽誤', '進度', '病徵', '推己及人', '病入膏肓', '集中精神'],
+                basicSample: '志明，你生病了就應該留在家裏休息。如果你帶病上學，不但上課時沒有精神聽書，小測也考得不好，而且還會把病菌傳染給老師和同學。你還是好好休息，病好了再補考吧！（80字）',
+                proSample: '志明，帶病上學不但無法集中精神應付小測，還會為他人帶來麻煩。首先，你應推己及人，避免把病菌傳染給老師和同學。再者，若因休息不足令病情加重，不是會更加耽誤學習進度嗎？快安心在家休養吧！（95字）',
+                commentary: '✨ 高分點評：① 緊扣爸爸親切而講理的口吻；② 運用「不但……還……」、「首先」、「再者」及反問句加強說服力，並自然融入「推己及人」和「耽誤」。'
+            },
+            {
+                id: 'w4',
+                title: '4.【大短文 220–300字】最喜歡的活動（記敘＋抒情）',
+                min: 220, max: 300,
+                prompt: '小學四年生活中，你最喜歡哪一次學校或社區舉辦的活動（例如魔術訓練班、螢火蟲生態之旅、舊書義賣慈善活動、運動日）？試介紹那次活動的內容，並說說從中你學到些甚麼或有甚麼感受。（建議字數：220至300字，標點包括在內。）（35分）',
+                tips: '三段式結構：第1段開門見山（或設問）點出活動名稱 → 第2段總分法介紹活動過程（加生動比喻！） → 第3段寫得着與感受（用諺語收尾）。注意：如題目問「慈善活動」，必須關乎捐贈助人！',
+                frames: ['我最喜歡的活動是甚麼？就是……', '這個活動分為兩部分，第一部分是……，第二部分是……', '起初我以為很簡單，怎料我的動作笨拙得像……', '經過這次活動，我終於明白「……」的道理。'],
+                words: ['目不轉睛', '天衣無縫', '眼明手快', '手忙腳亂', '目瞪口呆', '同心協力', '慷慨解囊', '施比受更有福', '只要功夫深，鐵杵磨成針'],
+                basicSample: '我最喜歡的文娛活動是社區中心舉辦的魔術訓練班。\n這個訓練班教授簡單的魔術。我們先看導師表演，接着導師教我們怎樣用道具。起初我以為很容易，可是試了幾次都失敗，雙手很不靈活，令我很氣餒。幸好旁邊的同學鼓勵我，我再努力嘗試，雖然有點手忙腳亂，但最後也成功表演了一個魔術。\n經過這次訓練班，我不但學會了變魔術，還明白到看似簡單的事情，也要花不少功夫練習才能做得好，真是獲益良多。（192字 — 字數略少，描寫較平淡）',
+                proSample: '我最喜歡的文娛訓練班是甚麼？就是社區中心舉辦的魔術訓練班。\n這個訓練班共三堂，主要教授簡單的小魔術。導師先給我們示範，我目不轉睛地盯着他的手，可表演真是天衣無縫，看不出半點破綻。接着導師指導我們操作藏有小機關的道具，只要眼明手快就能成功。我自信滿滿地嘗試，怎料動作卻笨拙得像隻小企鵝，錯漏百出，惹得大家哈哈大笑。幸好我不肯放棄，反覆練習後終於成功了！\n上了這節訓練班，我終於明白「只要功夫深，鐵杵磨成針」的道理。只要我持之以恆地練習，終有一天也能表演出令人讚口不絕的精彩魔術！（252字）',
+                commentary: '✨ 高分點評：① 設問句開首吸睛；② 連用「目不轉睛、天衣無縫、眼明手快」及生動比喻「笨拙得像隻小企鵝」令畫面活現眼前；③ 結尾引用諺語「只要功夫深，鐵杵磨成針」昇華主題！'
+            },
+            {
+                id: 'w5',
+                title: '5.【大短文 220–300字】揀活動＋準備及注意事項',
+                min: 220, max: 300,
+                prompt: '中秋節快到了（或社區舉辦康樂活動），你最有興趣參加下列哪一項？(1) 親子月餅製作活動、(2) 社區籃球賽、(3) 長洲一日遊。試說說選擇的原因，以及參加前有甚麼事情需要準備或注意。（建議字數：220至300字）（35分）',
+                tips: '🚨 離題警報：呢個活動係「將會參加、未舉行」㗎！第 3 段必須寫「事前準備物品＋進行時注意安全／衛生／規則」，千祈唔好寫「活動後的感受」！',
+                frames: ['在眾多活動中，我最有興趣參加……', '首先，……此外，平日……，參加這項活動正好能……', '在參加活動前，我們必須準備……，以免……', '在活動進行期間，我們亦要注意……，切勿……'],
+                words: ['機會難逢', '增進感情', '鍛煉身體', '一絲不苟', '竭盡全力', '遵守規則', '靈活自如'],
+                basicSample: '我最有興趣和家人參加「親子月餅製作活動」。因為我很喜歡吃月餅，平時的月餅都是買回來的，自己親手做一定很有趣。而且爸爸媽媽平時上班很忙，一起做月餅可以聊天，更加開心。\n參加這個活動前，我們要準備圍裙和食物盒。做月餅的時候要注意衛生，先洗手才可以拿食材，還要留心聽導師教導步驟，不要弄錯。做完之後就可以放進食物盒帶回家吃了。（168字 — 字數不足220字）',
+                proSample: '我最有興趣和家人參加「親子月餅製作活動」，因為月餅不但是美味的應節食品，而且以往家裏吃的都是從餅店買回來的，這次能親手製作，實在機會難逢！此外，爸爸媽媽平日工作繁忙，參加親子活動正好能增加我們相處的時間，增進感情。\n在準備及注意事項方面，首先我們必須注意個人衛生，接觸食材前要用肥皂徹底潔淨雙手。其次，我們要自備圍裙，以免弄髒衣服；還要準備一個精美的食物盒，方便把製成品帶回家分享。在製作過程中，我們更要一絲不苟地專心聆聽導師的指示，依足步驟完成，這樣才能做出既衛生又美味的月餅！（254字）',
+                commentary: '✨ 高分點評：① 兩大原因（親手製作難得＋增進親子感情）層次分明；② 準備物品（圍裙、食物盒）與注意事項（潔手衛生、一絲不苟聽指示）具體實用，完全緊扣說明文要求！'
+            },
+            {
+                id: 'w6',
+                title: '6.【大短文 220–300字】新增科目／第一次照顧＿＿',
+                min: 220, max: 300,
+                prompt: '【題目 A】如果學校要新增一個科目，你希望增加甚麼科？試說明原因。【題目 B】試以「我第一次照顧＿＿＿＿」為題，寫出那次照顧的事情經過和感受。（建議字數：220至300字）（35分）',
+                tips: '寫新增科目要「詳略得宜」（核心跨科好處詳寫，次要好處略寫）；寫第一次照顧（即照料）要寫齊「起因→經過動作細節→結果→辛勞但自豪的感受」！',
+                frames: ['如果學校可以新增一個科目，我希望那是……', '這門科目結合了……元素，真是「一舉三得」呢！', '這是我第一次照顧……，起初真有點不知所措。', '照顧別人雖然既疲累又辛勞，但看到……，我便感到無比自豪！'],
+                words: ['舒展筋骨', '發揮創意', '合作精神', '一舉三得', '不知所措', '關懷備至', '精神奕奕', '無微不至'],
+                basicSample: '上星期媽媽病倒了，虛弱得不能下牀。這是我第一次照顧生病的媽媽。\n我先端了一碗白粥給媽媽吃，再拿藥丸和溫水給她服下，扶她躺下休息。媽媽睡着後，我幫她蓋好被子，還去客廳掃地做家務。過了兩天，媽媽終於康復了。\n照顧病人原來很辛苦，但我看到媽媽病好了，心裏覺得很開心，因為我長大了，可以照顧家人了。（152字 — 略短）',
+                proSample: '上星期，向來強壯的媽媽竟然病倒了，虛弱得無法下牀。爸爸要上班前叮囑我留心媽媽的情況，這是我第一次照顧病人，起初真有點不知所措。\n我定下神來，先端了一碗熱騰騰的白粥給媽媽吃，然後仔細核對藥袋上的指示，倒了溫水讓媽媽服藥，再扶她躺下休息。媽媽睡着後，我用濕毛巾輕輕替她擦去額上的汗水。為了讓媽媽醒來看到整潔的家，我更主動拿起掃帚打掃客廳。到了第三天，媽媽終於痊癒，重新變得精神奕奕！\n照顧病人雖然既疲累又辛勞，但看到媽媽康復的笑容，我覺得一切付出都是值得的，更為自己能分擔家人的辛勞而感到自豪！（256字）',
+                commentary: '✨ 高分點評：① 心理變化自然（不知所措 → 定下神來 → 感到自豪）；② 動作描寫極細緻（核對藥袋、濕毛巾擦汗、主動打掃），令記敘文生動感人！'
+            }
+        ];
+
+        // =====================================================================
+        // DATA 4: VOCABULARY & SENTENCE VAULT (TAB 4 - ZERO OMISSIONS)
+        // =====================================================================
+        const CHAR_50 = [
+            // A. 學習與處事態度 (1-12)
+            { id: 'c1', cat: 'A. 學習與處事態度', word: '1. 勤奮／勤勞', polarity: '褒義', desc: '努力學習或工作，不怕辛苦（例：每天主動溫習和練習普通話）。' },
+            { id: 'c2', cat: 'A. 學習與處事態度', word: '2. 好學', polarity: '褒義', desc: '喜愛學習新知識，遇到不懂主動請教（如退休後仍報讀課程，活到老學到老）。' },
+            { id: 'c3', cat: 'A. 學習與處事態度', word: '3. 認真', polarity: '褒義', desc: '做事一絲不苟，全力以赴不馬虎。' },
+            { id: 'c4', cat: 'A. 學習與處事態度', word: '4. 專注', polarity: '褒義', desc: '集中精神做一件事，不會心不在焉。' },
+            { id: 'c5', cat: 'A. 學習與處事態度', word: '5. 堅毅', polarity: '褒義', desc: '意志堅定剛毅，遇到挫折或傷患也不放棄（如李慧詩克服傷患奪金）。' },
+            { id: 'c6', cat: 'A. 學習與處事態度', word: '6. 有恆心', polarity: '褒義', desc: '做事持之以恆，長期堅持到底，不會半途而廢。' },
+            { id: 'c7', cat: 'A. 學習與處事態度', word: '7. 不屈不撓', polarity: '褒義', desc: '面對重重困難或失敗仍然勇敢堅持，絕不屈服。' },
+            { id: 'c8', cat: 'A. 學習與處事態度', word: '8. 細心', polarity: '褒義', desc: '觀察入微，照顧他人或核對細節非常周到（如小心翼翼修補圖書）。' },
+            { id: 'c9', cat: 'A. 學習與處事態度', word: '9. 負責／盡責', polarity: '褒義', desc: '盡忠職守，把自己分內的工作做好，堅守崗位。' },
+            { id: 'c10', cat: 'A. 學習與處事態度', word: '10. 自律', polarity: '褒義', desc: '懂得自我約束管理，不用父母師長督促也能守規矩完成任務。' },
+            { id: 'c11', cat: 'A. 學習與處事態度', word: '11. 腳踏實地', polarity: '褒義', desc: '做事踏實穩重，按部就班，不貪圖捷徑或僥倖。' },
+            { id: 'c12', cat: 'A. 學習與處事態度', word: '12. 果斷', polarity: '褒義', desc: '危急或關鍵時刻能迅速作出決定，毫不猶豫。' },
+            // B. 待人接物與品德 (13-26)
+            { id: 'c13', cat: 'B. 待人接物與品德', word: '13. 誠實', polarity: '褒義', desc: '言行一致，不說謊、不欺騙他人。' },
+            { id: 'c14', cat: 'B. 待人接物與品德', word: '14. 正直', polarity: '褒義', desc: '公正無私，敢於主持公道、不平則鳴。' },
+            { id: 'c15', cat: 'B. 待人接物與品德', word: '15. 守信／重承諾', polarity: '褒義', desc: '答應別人的事一定信守諾言做到（如小貓小克信守不拋下同伴的承諾）。' },
+            { id: 'c16', cat: 'B. 待人接物與品德', word: '16. 路不拾遺', polarity: '褒義', desc: '在路上拾到別人的財物不據為己有，主動交還失主。' },
+            { id: 'c17', cat: 'B. 待人接物與品德', word: '17. 謙虛', polarity: '褒義', desc: '品學兼優或獲獎後仍不自滿，樂意虛心接受意見（反義：驕傲）。' },
+            { id: 'c18', cat: 'B. 待人接物與品德', word: '18. 善良', polarity: '褒義', desc: '心地純潔仁慈，同情弱小（如老爺爺見貧童輟學心碎）。' },
+            { id: 'c19', cat: 'B. 待人接物與品德', word: '19. 有愛心', polarity: '褒義', desc: '關愛小動物、弱勢社羣及身邊的人（如收養照顧流浪貓狗）。' },
+            { id: 'c20', cat: 'B. 待人接物與品德', word: '20. 樂於助人', polarity: '褒義', desc: '主動熱心幫助有困難的同學或陌生人，毫不計較回報。' },
+            { id: 'c21', cat: 'B. 待人接物與品德', word: '21. 慷慨／大方', polarity: '褒義', desc: '樂意與人分享學習心得或捐款助人，毫不吝嗇。' },
+            { id: 'c22', cat: 'B. 待人接物與品德', word: '22. 寬宏大量', polarity: '褒義', desc: '胸襟廣闊，別人無心冒犯或取笑自己時能寬容原諒、一笑置之。' },
+            { id: 'c23', cat: 'B. 待人接物與品德', word: '23. 孝順', polarity: '褒義', desc: '尊敬和體貼父母長輩，主動分擔家務或照顧生病家人。' },
+            { id: 'c24', cat: 'B. 待人接物與品德', word: '24. 友善', polarity: '褒義', desc: '待人親切和藹、平易近人，容易與人相處。' },
+            { id: 'c25', cat: 'B. 待人接物與品德', word: '25. 有禮', polarity: '褒義', desc: '說話和行為恭敬有禮貌，懂得尊重長輩和他人。' },
+            { id: 'c26', cat: 'B. 待人接物與品德', word: '26. 節儉（附：善解人意）', polarity: '褒義', desc: '珍惜資源金錢不浪費（注意：節儉是褒義，不同貶義「一毛不拔」）；善解人意指懂得體貼家人處境。' },
+            // C. 個性與智慧 (27-33)
+            { id: 'c27', cat: 'C. 個性與智慧', word: '27. 勇敢', polarity: '褒義', desc: '不怕危險或困難，挺身而出保護他人或救火（如小松鼠奮不顧身）。' },
+            { id: 'c28', cat: 'C. 個性與智慧', word: '28. 機智／聰明', polarity: '褒義', desc: '腦筋靈活，危急時能急中生智想出巧妙辦法解難。' },
+            { id: 'c29', cat: 'C. 個性與智慧', word: '29. 冷靜／沉著', polarity: '褒義', desc: '遇到火警或突發意外時不驚慌，能鎮定地按步驟處理。' },
+            { id: 'c30', cat: 'C. 個性與智慧', word: '30. 樂觀', polarity: '褒義', desc: '面對逆境仍保持積極正面的心態，相信總有辦法解決。' },
+            { id: 'c31', cat: 'C. 個性與智慧', word: '31. 自信', polarity: '褒義', desc: '相信自己的能力，勇於表現和接受挑戰（但不過度自大）。' },
+            { id: 'c32', cat: 'C. 個性與智慧', word: '32. 活潑', polarity: '褒義', desc: '生動自然、充滿朝氣活力，討人喜歡。' },
+            { id: 'c33', cat: 'C. 個性與智慧', word: '33. 好奇', polarity: '中性／褒義', desc: '對未知的新事物充滿興趣，喜歡尋根究底探索原因。' },
+            // D. 負面或需改善 (34-50)
+            { id: 'c34', cat: 'D. 負面或需改善', word: '34. 懶惰', polarity: '貶義', desc: '不願讀書或勞動，只想不勞而獲（如平日躲懶卻妄想考第一）。' },
+            { id: 'c35', cat: 'D. 負面或需改善', word: '35. 粗心大意', polarity: '貶義', desc: '做事不夠仔細謹慎，經常看漏題目或出錯失分。' },
+            { id: 'c36', cat: 'D. 負面或需改善', word: '36. 馬虎／草率', polarity: '貶義', desc: '做事敷衍了事、得過且過，只求快而不顧質素。' },
+            { id: 'c37', cat: 'D. 負面或需改善', word: '37. 驕傲／自大', polarity: '貶義', desc: '自以為高人一等、看不起對手（輕視他人，結果驕兵必敗）。' },
+            { id: 'c38', cat: 'D. 負面或需改善', word: '38. 自私', polarity: '貶義', desc: '只顧自己利益，不理會他人感受或死活。' },
+            { id: 'c39', cat: 'D. 負面或需改善', word: '39. 貪心', polarity: '貶義', desc: '不知足，總想得到更多不屬於自己的東西，結果貪小便宜吃大虧。' },
+            { id: 'c40', cat: 'D. 負面或需改善', word: '40. 吝嗇／小器（一毛不拔）', polarity: '貶義', desc: '過分計較金錢財物，連應花的分毫也不肯拿出來。' },
+            { id: 'c41', cat: 'D. 負面或需改善', word: '41. 衝動', polarity: '貶義', desc: '做事不經大腦思考、不顧後果，容易魯莽闖禍。' },
+            { id: 'c42', cat: 'D. 負面或需改善', word: '42. 固執', polarity: '貶義', desc: '一意孤行，不肯聽取父母師長的善意勸阻。' },
+            { id: 'c43', cat: 'D. 負面或需改善', word: '43. 狡猾', polarity: '貶義', desc: '詭計多端，愛耍壞心眼欺騙別人以謀取私利。' },
+            { id: 'c44', cat: 'D. 負面或需改善', word: '44. 虛偽', polarity: '貶義', desc: '表裏不一，表面斯文有禮，背地裏卻做出惡劣行為。' },
+            { id: 'c45', cat: 'D. 負面或需改善', word: '45. 膽小／懦弱', polarity: '貶義', desc: '畏首畏尾，遇到小困難就害怕退縮。' },
+            { id: 'c46', cat: 'D. 負面或需改善', word: '46. 依賴', polarity: '貶義', desc: '缺乏自理能力，事事靠父母或傭人代勞（如「港孩」現象）。' },
+            { id: 'c47', cat: 'D. 負面或需改善', word: '47. 急性子／急躁', polarity: '貶義', desc: '缺乏耐性、操之過急，想一步登天反而弄巧成拙。' },
+            { id: 'c48', cat: 'D. 負面或需改善', word: '48. 嫉妒', polarity: '貶義', desc: '見別人成績或表現比自己好就心生不滿甚至散播謠言。' },
+            { id: 'c49', cat: 'D. 負面或需改善', word: '49. 輕率', polarity: '貶義', desc: '未查清真相便隨便下判斷或胡亂答應別人。' },
+            { id: 'c50', cat: 'D. 負面或需改善', word: '50. 悲觀', polarity: '貶義', desc: '遇事總往壞處想，未嘗試便覺得自己一定失敗。' }
+        ];
+
+        const MORAL_50 = [
+            // 1. 努力與成功 (1-11)
+            { id: 'm1', cat: '1. 努力與成功', word: '1. 有志者事竟成', desc: '只要立定志向並努力不懈去奮鬥，事情終會成功。' },
+            { id: 'm2', cat: '1. 努力與成功', word: '2. 只要有恆心，鐵柱磨成針（只要功夫深，鐵杵磨成針）', desc: '比喻只要有毅力和恆心堅持練習，再難的事也能成功。' },
+            { id: 'm3', cat: '1. 努力與成功', word: '3. 失敗乃成功之母', desc: '從失敗中吸取教訓並加以改進，就能邁向成功。' },
+            { id: 'm4', cat: '1. 努力與成功', word: '4. 一分耕耘，一分收穫', desc: '付出多少努力，就會得到多少成果，絕無不勞而獲。' },
+            { id: 'm5', cat: '1. 努力與成功', word: '5. 欲速則不達（揠苗助長）', desc: '過於性急求快，違反規律，反而不能達到目的。' },
+            { id: 'm6', cat: '1. 努力與成功', word: '6. 勤能補拙', desc: '後天的勤奮努力可以彌補天生的資質不足（如愛因斯坦憑努力成才）。' },
+            { id: 'm7', cat: '1. 努力與成功', word: '7. 萬事起頭難', desc: '任何事情剛開始做時最困難，只要勇敢跨出第一步便能漸入佳境。' },
+            { id: 'm8', cat: '1. 努力與成功', word: '8. 做事不可半途而廢', desc: '做事必須有始有終，中途放棄就會前功盡廢。' },
+            { id: 'm9', cat: '1. 努力與成功', word: '9. 機會是留給有準備的人', desc: '平日裝備好自己，機會來臨時才能把握得到。' },
+            { id: 'm10', cat: '1. 努力與成功', word: '10. 未雨綢繆', desc: '在事情或危機發生前預先做好準備和防範措施。' },
+            { id: 'm11', cat: '1. 努力與成功', word: '11. 臨急抱佛腳', desc: '平時不作準備，事到臨頭才慌忙應付（多作反面教訓）。' },
+            // 2. 智慧與學習 (12-21)
+            { id: 'm12', cat: '2. 智慧與學習', word: '12. 謙虛使人進步，驕傲使人落後', desc: '虛心學習才能不斷進步，自滿輕敵只會退步落敗。' },
+            { id: 'm13', cat: '2. 智慧與學習', word: '13. 學無止境（活到老，學到老）', desc: '知識浩瀚無邊，人的一生都應該不斷學習新事物。' },
+            { id: 'm14', cat: '2. 智慧與學習', word: '14. 三人行，必有我師', desc: '身邊每個人都有值得我們學習的長處。' },
+            { id: 'm15', cat: '2. 智慧與學習', word: '15. 經一事，長一智', desc: '親身經歷過一件事或挫折後，就能增長見識和智慧。' },
+            { id: 'm16', cat: '2. 智慧與學習', word: '16. 遇到困難要動腦筋解決（靈活變通）', desc: '盲目硬闖只會身心俱疲，懂得隨機應變才能完滿解決問題。' },
+            { id: 'm17', cat: '2. 智慧與學習', word: '17. 凡事三思而後行', desc: '做決定或行動前要反覆仔細考慮清楚，切忌魯莽衝動。' },
+            { id: 'm18', cat: '2. 智慧與學習', word: '18. 不要自欺欺人', desc: '要勇敢面對自己的不足或真相，不可掩耳盜鈴欺騙自己。' },
+            { id: 'm19', cat: '2. 智慧與學習', word: '19. 不要盲目跟從（明辨是非真假）', desc: '面對網上氾濫資訊或他人做法，要獨立思考分辨真偽。' },
+            { id: 'm20', cat: '2. 智慧與學習', word: '20. 實踐出真知', desc: '光聽道理不夠，親身動手嘗試和體驗才能真正明白事理。' },
+            { id: 'm21', cat: '2. 智慧與學習', word: '21. 滿招損，謙受益', desc: '驕傲自滿會招來損害，謙虛受教才能獲得益處。' },
+            // 3. 待人接物／社交 (22-33)
+            { id: 'm22', cat: '3. 待人接物／社交', word: '22. 助人為快樂之本', desc: '幫助別人不但能解人困厄，自己內心也會獲得真正的快樂。' },
+            { id: 'm23', cat: '3. 待人接物／社交', word: '23. 贈人玫瑰，手有餘香', desc: '付出一點愛心幫助他人，自己也會感受到溫暖與回報。' },
+            { id: 'm24', cat: '3. 待人接物／社交', word: '24. 己所不欲，勿施於人（推己及人）', desc: '自己不喜歡的事不要強加於別人身上，要設身處地替人着想。' },
+            { id: 'm25', cat: '3. 待人接物／社交', word: '25. 團結就是力量（同舟共濟／眾志成城）', desc: '個人力量微小，但大家同心協力就能克服難關完成大事。' },
+            { id: 'm26', cat: '3. 待人接物／社交', word: '26. 近朱者赤，近墨者黑', desc: '身邊朋友的品行對自己影響極大，應多結交良師益友。' },
+            { id: 'm27', cat: '3. 待人接物／社交', word: '27. 退一步海闊天空', desc: '與人爭執或遇困局時懂得適度退讓寬容，局面便會豁然開朗。' },
+            { id: 'm28', cat: '3. 待人接物／社交', word: '28. 禮多人不怪', desc: '待人有禮貌（如借東西時客氣有禮），別人自然樂意相助。' },
+            { id: 'm29', cat: '3. 待人接物／社交', word: '29. 遠親不如近鄰', desc: '遇到急事時，住得近的好鄰居比住得遠的親戚更能及時互相照應。' },
+            { id: 'm30', cat: '3. 待人接物／社交', word: '30. 患難見真情', desc: '在艱苦危難的時刻依然不離不棄，才是真正深厚的情誼。' },
+            { id: 'm31', cat: '3. 待人接物／社交', word: '31. 冤冤相報何時了（冰釋前嫌）', desc: '互相報復只會沒完沒了，化解誤會握手言和才能和睦共處。' },
+            { id: 'm32', cat: '3. 待人接物／社交', word: '32. 誠信是無價之寶', desc: '守信用才能贏得別人的信任與尊重，一旦失信便難以挽回。' },
+            { id: 'm33', cat: '3. 待人接物／社交', word: '33. 施比受更有福', desc: '主動付出幫助有需要的人，所得的快樂遠多於接受別人恩惠（義工／賣旗必用）。' },
+            // 4. 品德與價值觀 (34-41)
+            { id: 'm34', cat: '4. 品德與價值觀', word: '34. 路遙知馬力，日久見人心', desc: '經過長時間相處和考驗，才能看清一個人的真正品格（如初見嚴肅實則親切的園丁／方姨）。' },
+            { id: 'm35', cat: '4. 品德與價值觀', word: '35. 知錯能改，善莫大焉', desc: '犯錯後能認清不足並下決心改正，就是最可貴的好事。' },
+            { id: 'm36', cat: '4. 品德與價值觀', word: '36. 不要以貌取人', desc: '不能單憑外貌衣着或表面印象去判斷一個人的好壞與才能。' },
+            { id: 'm37', cat: '4. 品德與價值觀', word: '37. 尺有所短，寸有所長（取長補短）', desc: '每個人和生物都有自己的長處和短處，互相配合就能互利共贏（如寄居蟹與海葵）。' },
+            { id: 'm38', cat: '4. 品德與價值觀', word: '38. 貪小便宜吃大虧', desc: '因為貪圖眼前微小的利益，往往會招致更大的損失。' },
+            { id: 'm39', cat: '4. 品德與價值觀', word: '39. 善有善報，惡有惡報', desc: '做好事終會得到好回報，做壞事終要承受惡果與代價。' },
+            { id: 'm40', cat: '4. 品德與價值觀', word: '40. 誠實是美德（知足常樂）', desc: '做人坦誠不欺，懂得珍惜現有的幸福就能常懷快樂。' },
+            { id: 'm41', cat: '4. 品德與價值觀', word: '41. 勿以善小而不為，勿以惡小而為之', desc: '不要因為好事微小就不去做（如小松鼠救火），也不要因壞事微小就去做。' },
+            // 5. 生活與其他 (42-50)
+            { id: 'm42', cat: '5. 生活與其他', word: '42. 百行孝為先', desc: '在所有品德行為之中，孝順父母長輩排在第一位。' },
+            { id: 'm43', cat: '5. 生活與其他', word: '43. 誰知盤中餐，粒粒皆辛苦', desc: '食物得來不易，我們應該好好愛惜食物，絕不浪費。' },
+            { id: 'm44', cat: '5. 生活與其他', word: '44. 一寸光陰一寸金', desc: '時間非常寶貴，應該好好把握和善用光陰。' },
+            { id: 'm45', cat: '5. 生活與其他', word: '45. 愛護大自然（源頭減廢）', desc: '地球資源並非用之不竭，保護環境與動物才能維持生態與健康平衡。' },
+            { id: 'm46', cat: '5. 生活與其他', word: '46. 飲水思源', desc: '享受成果時要常懷感恩之心，牢記曾幫助或培育我們的人（如寄書感謝方姨）。' },
+            { id: 'm47', cat: '5. 生活與其他', word: '47. 天生我材必有用', desc: '每個人都有獨特的天賦和價值，不必妄自菲薄。' },
+            { id: 'm48', cat: '5. 生活與其他', word: '48. 防人之心不可無（時刻保持警惕）', desc: '待人真誠之餘也要有安全防範意識，保護自己免受欺騙或危險。' },
+            { id: 'm49', cat: '5. 生活與其他', word: '49. 少壯不努力，老大徒傷悲', desc: '年少時不好好努力學習，年老時後悔也追不回光陰。' },
+            { id: 'm50', cat: '5. 生活與其他', word: '50. 今日事，今日畢（凡事適可而止）', desc: '今天的事今天完成不拖延；同時做任何事（如喝水、上網）都要適可而止，免物極必反。' }
+        ];
+
+        const SYN_20 = [
+            { id: 's1', title: '1. 緊湊 vs 湊合 vs 緊促 vs 緊密', rule: '褒貶色彩＋固定搭配', detail: '・緊湊（褒義）：配「電影情節緊湊」，節奏緊密吸引人。\n・湊合（貶義）：勉強將就。\n・緊促（中性）：呼吸或時間急促。\n・緊密（中性）：關係或棚屋緊密相連。' },
+            { id: 's2', title: '2. 活潑 vs 調皮 vs 頑皮 vs 頑劣', rule: '褒貶感情色彩分明', detail: '・活潑（褒義）：生動有活力，大家都很喜歡她。\n・調皮（中性）：愛玩耍小聰明。\n・頑皮（貶義）：貪玩不聽勸。\n・頑劣（重貶）：品行惡劣頑固。' },
+            { id: 's3', title: '3. 安定 vs 安寧 vs 安靜 vs 安全 vs 安然', rule: '拆字尾辨側重點', detail: '・安定：平安穩定無動亂（戰亂後盼過安定生活）。\n・安寧：無騷擾。\n・安靜：無喧嘩吵鬧（躲在安靜的角落）。\n・安全：無生命危險。\n・安然：配「安然無事」（大火撲滅後居民平安）。' },
+            { id: 's4', title: '4. 參考 vs 查找 vs 考察 vs 參觀', rule: '動作深度＋搭配對象', detail: '・參考：查閱圖書資料並引用來完成專題報告（不止找出來）。\n・查找：只把資料找出來。\n・考察：實地調查研究（到大埔滘實地考察螢火蟲）。\n・參觀：遊覽博物館或景點。' },
+            { id: 's5', title: '5. 干涉 vs 打擾 vs 中斷 vs 涉及', rule: '語意態度與行為', detail: '・干涉：強行插手過問不該管的事（家長過分干涉孩子的興趣）。\n・打擾：驚動或麻煩別人（不要打擾兔子思考）。\n・中斷：活動中途突然停止。\n・涉及：牽涉關聯到。' },
+            { id: 's6', title: '6. 管束 vs 管制 vs 壓制', rule: '詞義輕重與輩分關係', detail: '・管束：長輩對晚輩的管教約束（父母管束子女行為免誤入歧途）。\n・管制：政府或機關強制管理（交通管制）。\n・壓制：語意過重，強行壓服。' },
+            { id: 's7', title: '7. 首要 vs 重要 vs 主要', rule: '排序唯一性', detail: '・首要：排在第一位、最先要做（其他事都不需操心，現在首要養好身體）。\n・重要：有重大意義影響。\n・主要：跟次要相對，可不止一項。' },
+            { id: 's8', title: '8. 精密 vs 嚴密 vs 周密', rule: '拆首字辨搭配對象', detail: '・精密（重在精確細密）：配科學家「精密的計算」、精密儀器。\n・嚴密（重在嚴謹無空隙）：防守嚴密。\n・周密（重在周到細緻）：計劃周密。' },
+            { id: 's9', title: '9. 祕密 vs 機密 vs 隱私 vs 奧祕', rule: '場合大小與莊重度', detail: '・祕密：通用，適合「我和姐姐之間的小祕密」。\n・機密：國家或軍事大事，莊重場合。\n・隱私：個人不願公開的私事。\n・奧祕：宇宙自然的深奧道理。' },
+            { id: 's10', title: '10. 輕視 vs 忽視 vs 鄙視 vs 歧視', rule: '心理態度與輕重', detail: '・輕視：看不起、不認真對待（「驕兵必敗」，不能輕視對手）。\n・忽視：無意間疏忽忽略。\n・鄙視（重貶）：輕蔑討厭。\n・歧視：因缺陷或身份而不平等對待。' },
+            { id: 's11', title: '11. 低廉 vs 廉價', rule: '⚠️ 避免語意重複陷阱', detail: '・低廉：便宜，必須配「價格／收費」（例：那裏的勞動力價格比先進國家低廉）。\n・廉價：本身已包含「價」字（廉價勞工），絕不可說「價格廉價」！' },
+            { id: 's12', title: '12. 超卓 vs 突出 vs 鮮明', rule: '褒義程度＋性能搭配', detail: '・超卓（褒義）：出類拔萃，最適合讚美「電腦性能超卓」。\n・突出（中性）：明顯高出一般。\n・鮮明：配色彩對比鮮明、立場鮮明。' },
+            { id: 's13', title: '13. 強勁 vs 強壯 vs 茁壯 vs 龐大', rule: '固定修飾對象', detail: '・強勁：配「對手實力強勁」、風力強勁。\n・強壯：配「身體強壯」。\n・茁壯：配幼苗或孩子「茁壯成長」。\n・龐大：配規模、體形或「負擔龐大的醫藥費」。' },
+            { id: 's14', title: '14. 熾熱 vs 滾燙 vs 熱情', rule: '溫度對象大不同', detail: '・熾熱：配猛烈陽光（熾熱的陽光把大樹烤得差點燒起來）。\n・滾燙：配沸水、熱湯。\n・熱情：形容人的性格或待客態度。' },
+            { id: 's15', title: '15. 惋惜 vs 珍惜 vs 愛惜 vs 憐惜', rule: '心情與對象分辨', detail: '・惋惜：為本來會做卻粗心失分感到可惜遺憾。\n・珍惜：珍視寶貴光陰、友誼、機會。\n・愛惜：愛護不糟蹋具體物品（愛惜食物、愛惜圖書）。\n・憐惜：同情愛護弱小。' },
+            { id: 's16', title: '16. 估計 vs 猜測 vs 預測／推算', rule: '有沒有根據與科學計算', detail: '・估計：有根據的大概判斷（見雨下得這麼大，我估計下午球賽要取消）。\n・猜測：毫無根據憑空想像。\n・預測／推算：需具備科學測量或數據計算（推算衛星軌跡）。' },
+            { id: 's17', title: '17. 流利 vs 出色 vs 悅耳', rule: '語言表達專用詞', detail: '・流利：形容說話或外語流暢清楚（說得一口流利的法語）。\n・出色：表現特出。\n・悅耳：歌聲或鳥鳴清脆動聽。' },
+            { id: 's18', title: '18. 呼喝 vs 呼喚 vs 呼叫 vs 呼救', rule: '是否帶有斥責意味', detail: '・呼喝：大聲喝斥責罵（姐姐和藹可親，不會為小事生氣還呼喝好朋友）。\n・呼喚：親切叫喚。\n・呼叫：大聲叫喊。\n・呼救：遇險求救。' },
+            { id: 's19', title: '19. 鑽研 vs 摸索 vs 發現', rule: '研究深度（配精益求精）', detail: '・鑽研：細緻而深入地研究（屢獲殊榮仍不斷鑽研新菜式，精益求精）。\n・摸索：在沒有經驗下試探尋找。\n・發現：找到本來已存在的事物。' },
+            { id: 's20', title: '20. 古樸 vs 古色古香 vs 古板', rule: '傳統建築褒貶搭配', detail: '・古樸（褒／中）：樸素而有古代傳統風味（保留外貌古樸的建築物）。\n・古色古香（褒）：年代久遠充滿古雅歷史氣息（二百年歷史天后廟）。\n・古板（貶）：思想守舊不靈活。' }
+        ];
+
+        const WRITE_8_THEMES = [
+            {
+                theme: '🎨 1. 文康與暑期活動',
+                words: [
+                    ['品嘗', '品味、欣賞（品嘗親手種植的蔬菜／美食）'],
+                    ['溝通', '使彼此通連，互相交流想法'],
+                    ['大開眼界', '增加見識，開闊視野'],
+                    ['身輕體健', '身體健康，動作靈活'],
+                    ['融會貫通', '把多種知識或道理融合貫穿，得到透徹理解']
+                ]
+            },
+            {
+                theme: '⏰ 2. 假期與時間管理',
+                words: [
+                    ['把握／抓緊', '緊緊抓住寶貴時間或機會，不讓它流失'],
+                    ['閒暇', '沒有事情要忙的空閒時候'],
+                    ['充實', '使內容豐富、加強自我'],
+                    ['緊湊', '學習日程或情節銜接緊密'],
+                    ['忙裏偷閒', '在緊張繁忙中擠出一點空閒時間休息'],
+                    ['學海無涯', '比喻學問如海洋般無邊無際'],
+                    ['無所事事', '閒着甚麼事也不做，虛度光陰'],
+                    ['揠苗助長', '違反發展規律急於求成，反而把事情弄糟（如報太多補習班病倒）']
+                ]
+            },
+            {
+                theme: '🤒 3. 生病與學業進度',
+                words: [
+                    ['進度', '工作或學習進行的速度'],
+                    ['耽誤', '因拖延或錯過時機而誤事（耽誤學業）'],
+                    ['懊惱', '心裏彆扭，懊悔煩惱'],
+                    ['病徵', '表現在身體外面的疾病徵象'],
+                    ['大驚小怪', '對不足為奇的小事表現得過分驚訝'],
+                    ['名列前茅', '考試或比賽名次排在前面，成績優異'],
+                    ['病入膏肓', '病情嚴重到無法醫治的地步'],
+                    ['推己及人', '設身處地替別人着想（生病不傳染同學）']
+                ]
+            },
+            {
+                theme: '💃🏻 4. 體育舞蹈與修養',
+                words: [
+                    ['享受', '安享、愉快地體驗過程'],
+                    ['擅長', '在某方面有專門特長'],
+                    ['陶冶', '修養品格，怡情養性（陶冶性情）'],
+                    ['鍛煉', '通過體育運動或刻苦訓練使身體或意志強壯'],
+                    ['妨礙', '干擾、阻礙事情順利進行'],
+                    ['翩翩起舞', '形容輕快優美地跳舞'],
+                    ['志同道合', '志趣相同，思想一致（結交志同道合的朋友）'],
+                    ['大行其道', '某種新潮事物十分流行，成為風尚']
+                ]
+            },
+            {
+                theme: '🪄 5. 興趣技能與堅持',
+                words: [
+                    ['熟練', '動作、技能、技巧純熟老練'],
+                    ['量力而為', '衡量自己的能力去做事，不勉強'],
+                    ['持之以恆', '有恆心地長期堅持到底'],
+                    ['獲益良多', '獲得很大的益處和得着'],
+                    ['天衣無縫', '比喻魔術或事物精巧完美，毫無破綻'],
+                    ['眼明手快', '眼力好，動作敏捷迅速'],
+                    ['手忙腳亂', '做事慌張，忙亂得沒有條理']
+                ]
+            },
+            {
+                theme: '🏀 6. 康樂比賽與手工郊遊',
+                words: [
+                    ['竭盡全力', '用盡全部力量，全力以赴'],
+                    ['山明水秀', '形容郊外風景優美，山光明媚水色秀麗'],
+                    ['一絲不苟', '做事非常認真，一點也不馬虎'],
+                    ['精雕細琢', '精心細緻地雕刻琢磨，比喻創作或做事極用心'],
+                    ['目瞪口呆', '形容看到壯觀或意外情景時吃驚發愣的樣子']
+                ]
+            },
+            {
+                theme: '🩹 7. 照顧他人與精神狀態',
+                words: [
+                    ['不知所措', '驚慌失度，一時不知道該怎麼辦'],
+                    ['關懷備至／無微不至', '每一個細微處都照顧周到，非常關心'],
+                    ['一無是處', '沒有一點做對或好的地方，比喻毫無用處'],
+                    ['精神奕奕／精神抖擻', '精神飽滿振作，充滿朝氣活力的樣子']
+                ]
+            },
+            {
+                theme: '💝 8. 慈善公益與仁厚品格',
+                words: [
+                    ['慷慨／慷慨解囊', '大方不吝嗇，毫不猶豫地捐錢助人'],
+                    ['宅心仁厚', '心地仁慈厚道，待人寬容'],
+                    ['樂善好施', '樂於行善，喜歡施捨濟助有需要的人'],
+                    ['古道熱腸', '待人真誠、熱情，富有同情心'],
+                    ['共襄善舉', '大家一起參與和贊助慈善好事'],
+                    ['眾志成城／同心協力', '大家團結一致，力量像城牆一樣堅固'],
+                    ['弱勢社羣', '社會上需要特別關懷與援助的羣體']
+                ]
+            }
+        ];
+
+        const SENTENCE_PATTERNS = [
+            { name: '1. 條件句', pattern: '「只要……，就……」', example: '只要每一個市民都遵守交通規則，香港就能成為「交通零意外」的安全城市。' },
+            { name: '2. 假設句', pattern: '「要是／如果……，就……」', example: '要是我參加了交通安全隊，我就能認識更多道路安全常識，向家人推廣。' },
+            { name: '3. 三層遞進句', pattern: '「……不但……，還……，更……」', example: '媽媽常說我不但不懂照顧自己，還不會主動做家務，更不能吃苦，因此我想參加青年軍鍛煉自己。' },
+            { name: '4. 並列好處句', pattern: '「這個活動既……，又……」', example: '「我是小農夫」這個活動既能讓我學習有機耕種的知識，又能鍛煉體魄。' },
+            { name: '5. 兼顧調和句', pattern: '「除了……外，還可……」', example: '長假期時間充裕，我們除了可利用部分時間放鬆身心外，還可把握閒暇學習課外技能。' }
+        ];
+
+        // =====================================================================
+        // DATA 5: 24 MC QUESTIONS + 4 SHORT-ANSWER RUBRIC TASKS (TAB 5)
+        // =====================================================================
+        const MC_QUESTIONS = [
+            // 詞義辨析 (1-6)
+            {
+                id: 'q1', cat: '詞義辨析',
+                q: '這部電影的情節（　　），故事感人，吸引了很多觀眾購票觀看，是近年票房高、口碑佳的作品。',
+                options: ['A. 湊合', 'B. 緊湊', 'C. 緊促', 'D. 緊密'],
+                ans: 1,
+                hint: '🪄 魔法小提示：先看後半句「票房高、口碑佳」，全句感情色彩是褒義還是貶義？哪個詞專門配「電影情節」？',
+                explain: '✅ 正確答案：B（緊湊）。全句讚賞電影好看屬褒義，「緊湊」是褒義詞且專配情節；A「湊合」是貶義（勉強將就）；C「緊促」指時間呼吸急促；D「緊密」多指關係或位置相連（中性）。'
+            },
+            {
+                id: 'q2', cat: '詞義辨析',
+                q: '不少大型生產商都喜歡把工廠建在發展中國家，因為那裏的勞動力價格比先進國家（　　）。',
+                options: ['A. 昂貴', 'B. 低級', 'C. 低廉', 'D. 廉價'],
+                ans: 2,
+                hint: '🪄 魔法小提示：小心「語意重複陷阱」！括號前面已經有「價格」兩個字，如果揀帶「價」字的選項會發生甚麼事？',
+                explain: '✅ 正確答案：C（低廉）。句中已有「勞動力價格」，若選 D「廉價」便會變成「價格廉價」（重複了價字）！A 與句意相反；B「低級」不能配價格。'
+            },
+            {
+                id: 'q3', cat: '詞義辨析',
+                q: '爸爸把奶奶從醫院接回家後，對她說：「您現在（　　）是養好身體，其他的事情都不需要操心。」',
+                options: ['A. 重要', 'B. 首要', 'C. 主要', 'D. 次要'],
+                ans: 1,
+                hint: '🪄 魔法小提示：留意後半句「其他的事情都不需要操心」，代表養好身體排在第幾位？是唯一最先要做的嗎？',
+                explain: '✅ 正確答案：B（首要）。「首要」指排在第一位、最先要做的一件事，呼應「其他事都不需操心」；A「重要」與 C「主要」都可以不止一件事，不夠精準。'
+            },
+            {
+                id: 'q4', cat: '詞義辨析',
+                q: '如果家長過分地（　　）孩子的興趣，勢必會影響到他們的情緒。',
+                options: ['A. 打擾', 'B. 中斷', 'C. 干涉', 'D. 涉及'],
+                ans: 2,
+                hint: '🪄 魔法小提示：括號前面有「過分地」，後面說「影響情緒」，哪個詞有「強行插手過問不該管的事」的意思？',
+                explain: '✅ 正確答案：C（干涉）。「干涉」指對不應過分管制的事強行插手過問，配「過分干涉興趣」最貼切；A「打擾」指驚動別人；B「中斷」指中途停止。'
+            },
+            {
+                id: 'q5', cat: '詞義辨析',
+                q: '很多街坊說他向來斯文有禮，想不到竟會做出虐待狗隻這些凶殘惡毒的行為，簡直是（　　）！',
+                options: ['A. 表裏不一', 'B. 笑裏藏刀', 'C. 外強中乾', 'D. 衣冠禽獸'],
+                ans: 3,
+                hint: '🪄 魔法小提示：比較「斯文有禮」與「凶殘惡毒虐待狗隻」，哪個四字詞語意最重，專門斥責空有外表但行為如禽獸般品德敗壞的人？',
+                explain: '✅ 正確答案：D（衣冠禽獸）。句子末用感歎號強調「斯文有禮」與「凶殘惡毒」的極大反差，斥責其品德敗壞如同禽獸；A「表裏不一」語意太輕，不足以呼應「凶殘惡毒」。'
+            },
+            {
+                id: 'q6', cat: '詞義辨析',
+                q: '這台電腦價錢相宜，性能（　　），因此獲得很多用家推薦。',
+                options: ['A. 突出', 'B. 超卓', 'C. 鮮明', 'D. 顯著'],
+                ans: 1,
+                hint: '🪄 魔法小提示：先刪去不能配「性能」的詞，再在餘下兩個近義詞中比較：哪一個是褒義詞，更能讚美性能「出類拔萃」？',
+                explain: '✅ 正確答案：B（超卓）。C「鮮明」配色彩立場，D「顯著」配成效，皆不配性能；A「突出」屬中性詞，B「超卓」屬褒義詞（出類拔萃），最合讚美推薦語境。'
+            },
+            // 句義辨析 (7-12)
+            {
+                id: 'q7', cat: '句義辨析',
+                q: '「四甲班球隊的水準在全校是拔尖的，明天我們要做好和他們決一死戰的準備。」上面一句主要說明',
+                options: ['A.「我們」班明天要和四甲班比賽。', 'B.「我們」班和四甲班的關係十分緊張。', 'C.「我們」班球隊的水準遠不及四甲班。', 'D. 明天的球賽中，「我們」要戰勝四甲班會很困難。'],
+                ans: 3,
+                hint: '🪄 魔法小提示：用「四步排除法」！哪一項錯解「決一死戰」？哪一項只講表面事實？哪一項過度揣測自己一定輸？',
+                explain: '✅ 正確答案：D。B 錯解詞義以為兩班交惡；A 只講字面表面意思，漏了「拔尖」帶來的比賽形勢；C 過度揣測（對方拔尖不等於我們遠不及對方）；D 準確道出深層句意：這場硬仗要取勝很困難。'
+            },
+            {
+                id: 'q8', cat: '句義辨析',
+                q: '「爸爸嚴肅地對子晴說：『就算媽媽不重視節慶，你也不應該忘記今天是她的生日。』」上面一句主要寫爸爸認為',
+                options: ['A. 媽媽已經原諒了子晴。', 'B. 子晴應該立即向媽媽道歉。', 'C. 子晴不應該忘記媽媽的生日。', 'D. 他們應該一起為媽媽慶祝生日。'],
+                ans: 2,
+                hint: '🪄 魔法小提示：啟動「🚦 轉折紅綠燈」！句式「就算……也……」的重心在前半句還是「也」字之後的後半句？',
+                explain: '✅ 正確答案：C。「就算……也……」屬讓步假設複句，前半句先退一步承認媽媽不重視節慶，真正重心在「也」字之後的結論：子晴不應忘記媽媽生日。A、B、D 均屬無中生有或過度延伸。'
+            },
+            {
+                id: 'q9', cat: '句義辨析',
+                q: '「這位年輕鋼琴家能夠成功，除了因為他的啟蒙老師循循善誘，更重要的是他擁有鋼鐵般的意志，日夜努力不懈地奮鬥。」上面一句主要說明這位鋼琴家',
+                options: ['A. 喜獲良師。', 'B. 年輕有為。', 'C. 成功的因素。', 'D. 意志十分堅定。'],
+                ans: 2,
+                hint: '🪄 魔法小提示：用「🧩 超級拼圖手」！句子同時講了老師（外在）和自己意志（內在），揀 A 或 D 會犯甚麼錯？',
+                explain: '✅ 正確答案：C（成功的因素）。句子綜合了老師啟蒙（外因）與個人意志奮鬥（內因）兩方面來歸納他成功的原因；A 和 D 各只概括了半句，犯了「以偏概全」！'
+            },
+            {
+                id: 'q10', cat: '句義辨析',
+                q: '「這次歌唱比賽，潔慧竟然獲得冠軍，思雅只能屈居亞軍，真是令人大跌眼鏡。」上面一句「大跌眼鏡」的意思是指',
+                options: ['A. 人們原本看好潔慧取勝，結果她贏了。', 'B. 人們原本看好潔慧取勝，結果她輸了。', 'C. 人們原本看好思雅取勝，結果她贏了。', 'D. 人們原本看好思雅取勝，結果她輸了。'],
+                ans: 3,
+                hint: '🪄 魔法小提示：留意「竟然」和「屈居亞軍」！「大跌眼鏡」代表結果出乎大家意料，那麼比賽前大家原本看好誰拿冠軍呢？',
+                explain: '✅ 正確答案：D。「大跌眼鏡」比喻結果出乎意料令人吃驚；從潔慧「竟然」奪冠、思雅「屈居」亞軍，可知大家賽前一致看好思雅奪冠，結果思雅卻輸了。'
+            },
+            {
+                id: 'q11', cat: '句義辨析',
+                q: '「動物醫生是透過動物輔助治療，為病人和有需要人士帶來生理和心理的健康療效；同時彰顯動物為人類帶來的貢獻，宣傳愛護動物和尊重生命的信息。」上面一句主要介紹動物醫生的',
+                options: ['A. 貢獻。', 'B. 工作。', 'C. 宗旨。', 'D. 服務對象。'],
+                ans: 2,
+                hint: '🪄 魔法小提示：分號（；）前後有兩層意思：前半講治療病人，後半講宣傳愛護動物和尊重生命的信息。哪個詞能總括這整個機構的目標與理念？',
+                explain: '✅ 正確答案：C（宗旨）。A、B、D 在句中雖有提及，但都只能概括前半句或局部細節；「宗旨」（主要目的和理念）才能完整總結分號前後的雙重使命！'
+            },
+            {
+                id: 'q12', cat: '句義辨析',
+                q: '「詠彤假日不是約了朋友逛街，就是到電影院看電影，甚少理會家中飼養的小狗，連牠生病了也不知道，這算是盡了主人的責任嗎？」上面一句主要寫作者',
+                options: ['A. 認為詠彤太重視玩樂。', 'B. 指責詠彤未盡主人的責任。', 'C. 不滿詠彤只顧和朋友應酬。', 'D. 抱怨詠彤出門在外的時間過長。'],
+                ans: 1,
+                hint: '🪄 魔法小提示：留意最後的反問句「這算是盡了主人的責任嗎？」把問號反轉變成肯定句，就是作者真正想批評的重點！',
+                explain: '✅ 正確答案：B。前文描述逛街看戲不理小狗都是鋪墊事例，句末反問句直接點出作者的批判立場：指責詠彤沒有盡主人的責任。'
+            },
+            // 段義理解 (13-18)
+            {
+                id: 'q13', cat: '段義理解',
+                q: '【段落】現在，城市裏愈來愈多大樓採用玻璃作為外牆。玻璃外牆看起來簡潔大方，而且有各種各樣的顏色，形象千變萬化。可是，玻璃會吸熱，還會反光，產生大量的光污染，令在城市生活和工作的人們愈來愈困擾。\n上面一段文字主要說明',
+                options: ['A. 大樓採用玻璃外牆的原因。', 'B. 大樓採用玻璃外牆的好處與弊端。', 'C. 大樓採用玻璃外牆會帶來哪些後果。', 'D. 採用玻璃外牆會帶來污染，應該棄用。'],
+                ans: 1,
+                hint: '🪄 魔法小提示：這段沒有單一中心句！第 2 句講簡潔美觀，第 3 句「可是」講吸熱光污染。這兩層是並列關係，揀答案要怎樣才不漏？',
+                explain: '✅ 正確答案：B。段落屬「並列平行結構」：前半講美觀多變（好處），後半講吸熱及光污染（弊端），必須同時包攬兩邊！C 只講弊端（以偏概全）；D「應該棄用」屬無中生有。'
+            },
+            {
+                id: 'q14', cat: '段義理解',
+                q: '【段落】老人家常說回南天濕氣重，最容易引起風濕。其實俗語所謂「風濕」是指肌肉或關節疼痛的症狀，主要是一些長期舊患未徹底根治，因而誘發痛症，元兇絕不是濕氣。美國研究顯示，在七十五名風濕患者中，只有極少數人的痛症會因溫度、濕度改變而加劇。\n上面一段文字主要',
+                options: ['A. 糾正人們對風濕成因的理解。', 'B. 解釋天氣轉變不會引致風濕。', 'C. 指出未能根治的舊患易惹風濕。', 'D. 說明風濕是老人家常患的病症。'],
+                ans: 0,
+                hint: '🪄 魔法小提示：啟動「🚦 轉折紅綠燈」！首句先引述老人家的常見說法，第 2 句立刻用「其實……元兇絕不是濕氣」推翻它。作者寫全段的用意是甚麼？',
+                explain: '✅ 正確答案：A。段落先列出一般人的錯誤觀念（以為濕氣引起風濕），再用轉折詞「其實」配合研究數據指出真正成因是舊患未癒，全段主旨是「糾正人們對風濕成因的誤解」。'
+            },
+            {
+                id: 'q15', cat: '段義理解',
+                q: '【段落】雖然現在西方國家的足球隊實力較雄厚，但原來足球的發源地是中國呢！早在兩、三千年以前，中國就有「蹴鞠」這項運動，即足球的雛形。有很多史書和文獻記載了蹴鞠的發展，《水滸傳》也有描寫蹴鞠的場面。北宋高俅因是蹴鞠高手而獲宋徽宗賞識當上太尉，足證蹴鞠在當時非常流行。\n上面一段文字主要',
+                options: ['A. 講述歷史上有關蹴鞠的故事。', 'B. 說明高俅能夠當上太尉的原因。', 'C. 說明現代足球和古代蹴鞠的區別。', 'D. 介紹足球的起源及有關蹴鞠的記載。'],
+                ans: 3,
+                hint: '🪄 魔法小提示：用長河「取捨法」分清主要資訊與次要資訊！文中提到《水滸傳》和高俅當太尉，是主角還是用來證明首句的例子？',
+                explain: '✅ 正確答案：D。首句點出「足球發源地是中國」，後文引史書、《水滸傳》及高俅例子（次要資訊）來介紹蹴鞠的文獻記載與流行情況；A、B 誤把例子當主旨，C 文中並無比較兩者區別。'
+            },
+            {
+                id: 'q16', cat: '段義理解',
+                q: '【段落】俗語說「家有家規」，更何況是一所學校呢？如果沒有校規，學生的行為就會失去規範，人人想幹甚麼就幹甚麼，那學校豈不是亂了套嗎？學生又怎能有效地學習？又怎能培養出良好的品德呢？\n上面一段文字主要說明',
+                options: ['A. 校規是甚麼。', 'B. 校規存在的必要。', 'C. 沒有校規會怎麼樣。', 'D. 校規能夠起到甚麼作用。'],
+                ans: 1,
+                hint: '🪄 魔法小提示：全段連用了四個反問句，從反面假設「如果沒有校規會天下大亂」，作者真正想正面強調的道理是甚麼？',
+                explain: '✅ 正確答案：B（校規存在的必要）。作者運用連串反問句從反面論證「沒有校規的不良後果」，C 只是論證手段（字面意思），背後真正想說明的核心論點是「學校必須設有校規」。'
+            },
+            {
+                id: 'q17', cat: '段義理解',
+                q: '【段落】一年一度的畢業典禮，我代表畢業生站在台上，靜靜地觀察台下同學的舉動。有的低着頭啜泣，透過淚水表達對學校的不捨；有的正與身旁的同學交頭接耳，說着過去六年的回憶；有的看着手上的畢業證書沉思，對未來感到迷茫，整個禮堂瀰漫着離別的氣息。\n上面一段文字主要寫',
+                options: ['A. 畢業典禮眾生相。', 'B. 作者對學校的不捨之情。', 'C. 作者獲選為畢業生代表。', 'D. 作者平時喜歡觀察別人。'],
+                ans: 0,
+                hint: '🪄 魔法小提示：仔細看清楚，「啜泣不捨、交頭接耳、沉思迷茫」是誰的表現？作者有沒有寫自己的感受？',
+                explain: '✅ 正確答案：A（畢業典禮眾生相）。作者只站在台上客觀描寫台下不同同學的神態與反應（「有的……有的……有的……」），並沒有抒發個人感受，故 B 錯把同學的不捨當成作者自述！'
+            },
+            {
+                id: 'q18', cat: '段義理解',
+                q: '【段落】政府擬在郊野公園興建公屋，這做法未免不切實際。郊野公園位置偏遠，交通不便，缺乏就業機會，根本不適宜普羅大眾居住。而且，郊野公園是給大眾親近大自然的好地方，不應被破壞。要解決房屋問題，應該從根本的人口政策和樓價着手。\n上面一段文字主要說明',
+                options: ['A. 郊野公園有值得被保留的價值。', 'B. 公屋的周圍需要有完善的交通配套。', 'C. 郊野公園不適合興建公屋的原因。', 'D. 政府的房屋政策未能切合社會需要。'],
+                ans: 3,
+                hint: '🪄 魔法小提示：同時看「首句」和「末句」！首句批評政府建屋做法不切實際，中間解釋原因，末句指出解決房屋問題應從根本政策着手。哪項能包攬首尾兩句？',
+                explain: '✅ 正確答案：D。這是「首尾呼應議論段」：C 只概括了中間第 2–3 句的論據，漏了末句對整體房屋政策的建議；D 最能全面概括首句「做法不切實際」與末句「應從根本政策着手」的主旨！'
+            },
+            // 篇章與高階思維 (19-24)
+            {
+                id: 'q19', cat: '篇章與思維',
+                q: '【篇章節錄】在我們家族中，綿羊是世界上數量最多的羊種，數目超過十億……一九九六年，科學家利用細胞核移植技術，複製出全世界第一隻哺乳類動物——多莉。人類也經常用羊來進行與心血管有關的醫學研究。從中醫角度看，羊肉是行氣活血的補品，適宜冬季食用。\n根據上文，下列哪一項不是對羊的正確描述？',
+                options: ['A. 吃羊肉能使虛寒的身體變得溫暖。', 'B. 綿羊是全世界數量最多的動物。', 'C. 全世界第一隻複製哺乳類動物是羊。', 'D. 人類會用羊來進行不同的醫學研究。'],
+                ans: 1,
+                hint: '🪄 魔法小提示：拿起「🌳 限定詞放大鏡」逐字核對選項 B 與第一句原文：「羊種」和「動物」範圍一樣嗎？',
+                explain: '✅ 正確答案：B。經典 HKAT 範圍偷換陷阱！原文寫綿羊是「世界上數量最多的羊種」（僅指羊的品種當中最龐大），並非全世界數量最多的「動物」（昆蟲或魚類遠超十億）！'
+            },
+            {
+                id: 'q20', cat: '篇章與思維',
+                q: '【篇章節錄】看着這本印上我名字的新書，我想起十多年前唸中三時，學校圖書館管理員方姨總是一塵不染地打掃圖書館，還會小心翼翼用膠紙修補被學生撕破的書，對我說：「每本書都是作者的心血，不可以輕易拋棄。」今年我出席校友聚會，老師給我看方姨退休移民加拿大後的短片，短片中的她一頭銀絲，正精神奕奕地為小孫女說故事。\n下列哪一項不屬於作者的回憶片段？',
+                options: ['A. 方姨為小孫女說故事。', 'B. 方姨仔細地用膠紙修補圖書。', 'C. 方姨把圖書館打掃得一塵不染。', 'D. 方姨教導作者每本書都是心血。'],
+                ans: 0,
+                hint: '🪄 魔法小提示：啟動「🚂 時光小火車」！哪一件事是作者「今年」出席校友會時從老師手機短片看到的，而不是十多年前中學時代的回憶？',
+                explain: '✅ 正確答案：A。B、C、D 都是十多年前作者唸中三時的回憶片段；A「方姨為小孫女說故事」是作者今年在校友聚會上從老師分享的短片中得知的現況，不屬於昔日回憶！'
+            },
+            {
+                id: 'q21', cat: '篇章與思維',
+                q: '【篇章節錄】小鷹出生後，鷹媽媽細心地呵護着牠。等到小鷹慢慢長大，羽毛漸豐，鷹媽媽便使勁地攪動窩巢，讓枯草和羽毛紛紛掉落，露出裏面尖銳的小石子和荊棘。小鷹被刺得哇哇叫，可是鷹媽媽仍無動於衷，還無情地驅逐小鷹，小鷹只好忍痛振翅飛離小窩。\n鷹媽媽驅趕小鷹，反映牠',
+                options: ['A. 脾氣變得十分暴躁。', 'B. 對長大了的小鷹非常冷漠。', 'C. 不願意再花心力照顧小鷹。', 'D. 看似無情卻充滿母愛。'],
+                ans: 3,
+                hint: '🪄 魔法小提示：啟動「🧠 動機解碼器」！聯繫第一句「幼時細心呵護」與「等到羽毛漸豐才毀巢」，鷹媽媽真正目的是甚麼？',
+                explain: '✅ 正確答案：D。不能只看字面「無動於衷、無情驅逐」就誤選 B！聯繫前文鷹媽媽在幼鷹小時無微不至，長大後毀巢是為了迫使小鷹學會展翅獨立生存，故是「看似無情卻充滿深沉的母愛」。'
+            },
+            {
+                id: 'q22', cat: '篇章與思維',
+                q: '【語文基礎・縮簡句子】把「位於校舍四樓的考場異常安靜，連考生把原子筆輕輕放在桌上的聲音也聽得一清二楚。」縮寫成最精簡而意思完整的句子：',
+                options: ['A. 考場異常安靜。', 'B. 考生把原子筆輕輕放在桌上。', 'C. 位於校舍四樓的考場異常安靜。', 'D. 四樓的考場異常安靜，聲音聽得一清二楚。'],
+                ans: 0,
+                hint: '🪄 魔法小提示：拿起「✂️ 縮句魔法剪」！句子的主語是誰？「位於校舍四樓的」和後半句誇張描寫可以全部剪走嗎？',
+                explain: '✅ 正確答案：A（考場異常安靜。）。「位於校舍四樓的」是地點修飾語可省去；後半句是用誇張手法補充說明考場有多安靜，亦可省去，只留主幹「考場異常安靜。」最精簡完整！'
+            },
+            {
+                id: 'q23', cat: '篇章與思維',
+                q: '【語文基礎・標點運用】選出標點符號使用完全正確的一句：',
+                options: ['A. 媽媽很喜歡『珠光寶氣』這部電影，還買了紀念版影碟。', 'B. 老伯伯一邊抖着身子，一邊說：「可、可以給我一杯熱水嗎……」', 'C. 老伯伯一邊抖着身子，一邊說：「可……可以給我一杯熱水嗎？」', 'D. 鈴……火警演習的鐘聲響起，同學迅速走到操場集合。'],
+                ans: 2,
+                hint: '🪄 魔法小提示：電影名稱應用甚麼號？老伯伯冷得發抖說話斷斷續續應用甚麼號？句尾有疑問詞「嗎」應用甚麼號？鐘聲長鳴又該用甚麼號？',
+                explain: '✅ 正確答案：C。老伯伯發抖說話斷續用省略號「……」，疑問句「嗎」結尾必須用問號「？」！A 電影名應用書名號《珠光寶氣》；B 頓號及句尾省略號錯誤；D 火警鐘聲延續長鳴應用破折號「鈴——」。'
+            },
+            {
+                id: 'q24', cat: '篇章與思維',
+                q: '【語文基礎・文章要點】下面是《參加課外活動的好處》一文的文章要點，刪去哪三項不適當的內容，可使文章更切題？\n(1) 宜多參加學術性的課外活動　(2) 參與課外活動能擴闊兒童視野\n(3) 參加太多課外活動會影響學業　(4) 參與課外活動有助兒童身心發展\n(5) 參與課外活動有助加強人際關係　(6) 應由家長和子女一起選擇課外活動\n(7) 參與課外活動可紓緩學業壓力',
+                options: ['A. 刪去 (1)、(3) 和 (6)', 'B. 刪去 (2)、(4) 和 (6)', 'C. 刪去 (3)、(5) 和 (6)', 'D. 刪去 (4)、(5) 和 (7)'],
+                ans: 0,
+                hint: '🪄 魔法小提示：圈實題眼「好處」！哪三項講的是「揀邊類活動」、「參加太多的壞處」和「由誰選擇」，完全偏離了「好處」？',
+                explain: '✅ 正確答案：A。題目只要求說明參加課外活動的「好處」（即 2、4、5、7）；(1) 偏向學術類、(3) 講過量的壞處、(6) 講如何選擇活動，均偏離主題，必須刪去！'
+            }
+        ];
+
+        const LONG_QUESTIONS = [
+            {
+                id: 'lq1',
+                badge: '⚖️ 今昔外貌對比題（3分）',
+                passage: '【閱讀片段】十多年前我唸中三時，圖書館管理員方姨總是精神奕奕，烏黑的頭髮梳着整齊的髮髻，挺着筆直的背脊，把圖書館打掃得一塵不染……今年校友聚會上，老師與我分享了方姨退休後在加拿大生活的短片，她仍像往日一樣精神奕奕，梳着整齊的髮髻，只是一頭銀絲、臉上的皺紋和不能挺直的腰，提醒着我十多年的時光流逝。',
+                question: '1. 根據上文內容，現在的方姨與十多年前的方姨外貌有何不同？（3分）',
+                placeholder: '提示：記得同時寫出「十多年前（以前）」和「現在」的外貌特徵，並用自己的文字組織……',
+                verbatimSource: '只是一頭銀絲、臉上的皺紋和不能挺直的腰，提醒着我十多年的時光流逝',
+                checks: [
+                    { label: '提及「以前／十多年前」外貌（烏黑頭髮／筆直背脊）', keywords: ['以前', '十多年前', '往日', '昔日', '烏黑', '黑髮', '筆直', '挺直'] },
+                    { label: '提及「現在／如今」外貌（白髮銀絲／皺紋／腰彎不能挺直）', keywords: ['現在', '如今', '今日', '銀絲', '白髮', '頭髮白', '皺紋', '不能挺直', '彎'] }
+                ],
+                rubric: '📌 HKAT 評分準則（3分）：答案必須同時列出方姨「以前」與「現在」的外貌對比才可給分（只寫現在外貌最多得 1 分）！若原句照抄超過 18 字亦可能被扣表達分。',
+                modelAns: '十多年前的方姨有一頭烏黑的頭髮，背脊挺得筆直；現在的方姨則滿頭白髮（一頭銀絲），臉上添了皺紋，腰部也不能再挺直了。'
+            },
+            {
+                id: 'lq2',
+                badge: '🪞 雙向舉例題（4分）',
+                passage: '【閱讀片段】小時候媽媽對我說：「警察哥哥姐姐很值得我們尊敬。無論天氣怎麼惡劣，遇上甚麼危險，他們都會堅守崗位，維持治安，為市民服務。」三年前回歸紀念日，我在文化中心海旁與買東西的爸爸失散了，急得哭起來。一位短髮圓臉的女警察走過來安慰我，溫柔地詢問我的情況，還輕輕搭着我的肩膀帶我走出去找爸爸。我此刻對這位女警察亦敬亦愛。',
+                question: '2. 你認為那位女警察有哪些行為值得作者「亦敬亦愛」？試結合上文內容，從「敬」和「愛」兩方面各舉不同的例子說明。（4分）',
+                placeholder: '建議格式：(1) 女警察值得作者「尊敬」，因為…… (2) 女警察值得作者「喜愛」，因為……',
+                verbatimSource: '無論天氣怎麼惡劣，遇上甚麼危險，他們都會堅守崗位，維持治安，為市民服務',
+                checks: [
+                    { label: '「敬（尊敬）」方面例子（不懼惡劣天氣危險／堅守崗位／維持治安服務市民）', keywords: ['敬', '崗位', '治安', '服務', '惡劣', '危險', '職責'] },
+                    { label: '「愛（喜愛）」方面例子（親切溫柔安慰走失的作者／帶作者找爸爸）', keywords: ['愛', '安慰', '溫柔', '親切', '詢問', '找爸爸', '帶作者', '搭'] }
+                ],
+                rubric: '📌 HKAT 評分準則（4分）：「敬」（2分）和「愛」（2分）必須各舉不同的具體例子，並用自己文字改寫！若兩方面例子重複，最多只給 2 分。',
+                modelAns: '(1) 她值得作者「尊敬」，因為警察無論面對惡劣天氣或危險，都會盡責地堅守崗位，維持社會治安和服務市民。(2) 她值得作者「喜愛」，因為當作者與爸爸失散哭泣時，她親切溫柔地上前安慰和詢問，還帶作者去找爸爸。'
+            },
+            {
+                id: 'lq3',
+                badge: '⚖️ 開放立場題（3分）',
+                passage: '【閱讀片段】大澳的棚屋已有二、三百年歷史，是大澳漁村的標誌，也是香港極具特色的景觀，世代居住的漁民早已習慣水上生活；各間棚屋緊密相連，更使鄰里關係十分親密。不過，正因棚屋緊密靠在一起，一旦發生火災，火勢會蔓延得很快；此外，棚屋欠缺良好的排污系統，容易造成水質污染問題。',
+                question: '3. 你認為大澳棚屋值得保留嗎？為甚麼？（3分）',
+                placeholder: '公式：我認為大澳棚屋（值得／不值得）保留，因為……',
+                verbatimSource: '不過，當火災發生的時候，火勢會蔓延得很快。此外，棚屋欠缺良好的排污系統',
+                checks: [
+                    { label: '明確寫出立場（值得保留 ／ 不值得保留）', keywords: ['值得', '不值得', '應該保留', '不應保留'] },
+                    { label: '運用因果連接詞（「因為／由於」）並結合文中優點或缺點作理據', keywords: ['因為', '由於', '歷史', '特色', '標誌', '習慣', '鄰里', '火災', '火警', '火勢', '排污', '污染'] }
+                ],
+                rubric: '📌 HKAT 評分準則（3分）：明確立場佔 1 分 ＋ 合理充分的解釋佔 2 分（選「值得」或「不值得」均可獲滿分，最緊要立場與理由一致！）。',
+                modelAns: '【立場一】我認為棚屋值得保留，因為棚屋歷史悠久，是香港極具代表性的漁村文化標誌，而且老一輩漁民已習慣住在棚屋，保留棚屋也能維繫親密的鄰里關係。\n【立場二】我認為棚屋不值得保留，因為各間棚屋緊密相連，發生火警時火勢極易蔓延，危害居民安全，加上缺乏完善排污系統會污染海水。'
+            },
+            {
+                id: 'lq4',
+                badge: '🎭 側寫與反語短答題（3分）',
+                passage: '【閱讀片段】我感冒了，爸爸背着我到診所看病。診所其實並不遠，可是爸爸卻滿頭大汗，反覆問護士是否輪到我看病，連旁邊的病人都好像在說：「只是小小的感冒，用得着這麼緊張嗎？」……另一次，幾個說普通話的遊客向爸爸問路，爸爸說得很吃力，遊客還是聽不明白，要由我幫忙翻譯。我笑着說：「爸爸，您的普通話真『普通』！」爸爸聽後只是一笑置之，從此更努力練習。',
+                question: '4. 為甚麼診所不遠爸爸卻「滿頭大汗」？另外，作者說爸爸的普通話「真『普通』」是甚麼意思？（3分）',
+                placeholder: '請分別回答：(1) 爸爸滿頭大汗是因為…… (2) 「普通」的意思是指……',
+                verbatimSource: '爸爸說得很吃力，卻沒能讓遊人聽明白。後來，我為爸爸翻譯',
+                checks: [
+                    { label: '解釋「滿頭大汗」真正原因（因擔心作者病情而非常緊張／着急，非因路遠勞累）', keywords: ['緊張', '着急', '擔心', '憂慮', '關心', '心急'] },
+                    { label: '解碼引號反語「真『普通』」（指爸爸普通話說得不好／水準很差／不流利）', keywords: ['不好', '很差', '水準差', '水平低', '不標準', '不流利', '反語', '反話'] }
+                ],
+                rubric: '📌 HKAT 評分準則（3分）：準確指出爸爸因擔心兒子病情而緊張着急（1.5分），並解讀出引號「普通」屬反語，指普通話水平很差／不流利（1.5分）。',
+                modelAns: '診所不遠爸爸卻滿頭大汗，是因為他非常擔心作者的病情，心裏十分緊張和着急。而「真『普通』」運用了反語，真正意思是指爸爸的普通話水準很差、說得不流利。'
+            }
+        ];
+
+        // =====================================================================
+        // STATE & LOCALSTORAGE HELPERS
+        // =====================================================================
+        const STORAGE_STARS_KEY = 'p4_hkat_starred_vocab_v1';
+        const STORAGE_MISTAKES_KEY = 'p4_hkat_mistakes_v1';
+
+        let currentStrategyFilter = 'ALL';
+        let currentVaultTab = 'char50';
+        let currentWritingId = 'w1';
+        let currentQuizFilter = 'ALL';
+        let answeredQuestions = {}; // session record { qid: chosenIdx }
+
+        function getStarredIds() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_STARS_KEY) || '[]');
+            } catch (e) { return []; }
+        }
+        function toggleStarId(id) {
+            const list = getStarredIds();
+            const idx = list.indexOf(id);
+            if (idx >= 0) {
+                list.splice(idx, 1);
+                showToast('已從收藏夾移除');
+            } else {
+                list.push(id);
+                showToast('⭐ 已加入我的收藏夾！');
+            }
+            try { localStorage.setItem(STORAGE_STARS_KEY, JSON.stringify(list)); } catch (e) {}
+            updateStarCount();
+            renderVault();
+        }
+        function updateStarCount() {
+            const el = document.getElementById('starCountSpan');
+            if (el) el.textContent = getStarredIds().length;
+        }
+
+        function getMistakeIds() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_MISTAKES_KEY) || '[]');
+            } catch (e) { return []; }
+        }
+        function addMistakeId(qid) {
+            const list = getMistakeIds();
+            if (!list.includes(qid)) {
+                list.push(qid);
+                try { localStorage.setItem(STORAGE_MISTAKES_KEY, JSON.stringify(list)); } catch (e) {}
+            }
+            updateQuizScoreboard();
+        }
+        function removeMistakeId(qid) {
+            const list = getMistakeIds().filter(x => x !== qid);
+            try { localStorage.setItem(STORAGE_MISTAKES_KEY, JSON.stringify(list)); } catch (e) {}
+            showToast('🎉 太棒了！呢題已從錯題本畢業移除！');
+            updateQuizScoreboard();
+            renderMCQuestions();
+        }
+
+        function showToast(msg) {
+            const box = document.getElementById('toastMsg');
+            const txt = document.getElementById('toastText');
+            txt.textContent = msg;
+            box.classList.remove('opacity-0', 'translate-y-3');
+            box.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-3');
+                box.classList.remove('opacity-100', 'translate-y-0');
+            }, 2200);
+        }
+
+        // Speech Synthesis helper (zh-HK preferred)
+        function speakCantonese(text) {
+            if (!('speechSynthesis' in window)) {
+                showToast('此瀏覽器暫不支援語音朗讀');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const clean = text.replace(/^\d+\.\s*/, '').replace(/（.*?）/g, '');
+            const utter = new SpeechSynthesisUtterance(clean);
+            const voices = window.speechSynthesis.getVoices();
+            const hkVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('zh-hk')) ||
+                            voices.find(v => v.lang && v.lang.toLowerCase().includes('yue')) ||
+                            voices.find(v => v.lang && v.lang.toLowerCase().includes('zh'));
+            if (hkVoice) utter.voice = hkVoice;
+            utter.lang = hkVoice ? hkVoice.lang : 'zh-HK';
+            utter.rate = 0.92;
+            window.speechSynthesis.speak(utter);
+        }
+
+        // =====================================================================
+        // NAVIGATION SWITCHING
+        // =====================================================================
+        function switchMainTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(tabId).classList.remove('hidden');
+            document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+            document.getElementById('btn-' + tabId).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // =====================================================================
+        // TAB 1 RENDERING: STRATEGIES
+        // =====================================================================
+        function setStrategyFilter(cat) {
+            currentStrategyFilter = cat;
+            document.querySelectorAll('#strategyFilterBar button').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.cat === cat);
+            });
+            renderStrategies();
+        }
+
+        function renderStrategies() {
+            const q = (document.getElementById('strategySearch').value || '').trim().toLowerCase();
+            const container = document.getElementById('strategyCardsContainer');
+            const filtered = STRATEGIES.filter(s => {
+                const matchCat = currentStrategyFilter === 'ALL' || s.cats.includes(currentStrategyFilter);
+                const matchText = !q || [s.badge, s.ask, s.tool, s.action, s.formula].join(' ').toLowerCase().includes(q);
+                return matchCat && matchText;
+            });
+
+            if (!filtered.length) {
+                container.innerHTML = `<div class="magic-card p-8 text-center col-span-2 text-gray-500">搵唔到相關招式，試下其他關鍵字啦！</div>`;
+                return;
+            }
+
+            container.innerHTML = filtered.map(s => `
+                <article class="magic-card p-5 md:p-6 flex flex-col justify-between space-y-3.5">
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-bold border border-purple-200">招式 #${s.id}・${s.badge}</span>
+                        </div>
+                        <h3 class="text-lg font-bold text-purple-950 leading-snug">❓ 題目問：${s.ask}</h3>
+                        <div class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 text-amber-950 text-sm font-bold">
+                            🛠️ 使用策略：${s.tool}
+                        </div>
+                        <p class="text-gray-700 text-base leading-relaxed"><strong class="text-purple-900">🎯 破題操作：</strong>${s.action}</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-gradient-to-r from-emerald-50 to-teal-50 border border-emerald-200 text-emerald-950 text-sm leading-relaxed font-medium">
+                        ${s.formula}
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // =====================================================================
+        // TAB 3 RENDERING: MAGIC PROPS & WRITING BUILDER
+        // =====================================================================
+        function switchTab3Sub(sub) {
+            document.getElementById('sub3-props').classList.toggle('hidden', sub !== 'props');
+            document.getElementById('sub3-writer').classList.toggle('hidden', sub !== 'writer');
+            document.getElementById('sub3-props-btn').classList.toggle('active', sub === 'props');
+            document.getElementById('sub3-writer-btn').classList.toggle('active', sub === 'writer');
+        }
+
+        function renderMagicProps() {
+            const grid = document.getElementById('magicPropsGrid');
+            grid.innerHTML = MAGIC_PROPS.map((p, idx) => `
+                <div onclick="togglePropDetail(${idx})" class="magic-card p-5 cursor-pointer hover:-translate-y-1 transition flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-3xl">${p.icon}</span>
+                            <span class="px-3 py-0.5 rounded-full bg-pink-100 text-pink-800 text-xs font-bold">${p.tag}</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-purple-950">${p.name}</h3>
+                        <p class="mt-2 text-purple-800 font-bold text-base">「${p.motto}」</p>
+                    </div>
+                    <div id="prop-detail-${idx}" class="hidden mt-3 pt-3 border-t border-purple-100 text-sm text-gray-700 leading-relaxed">
+                        💡 <strong>實戰用法：</strong>${p.detail}
+                    </div>
+                    <div class="mt-3 text-xs text-purple-500 font-bold text-right">點擊展開／收合小祕訣 ▾</div>
+                </div>
+            `).join('');
+        }
+
+        function togglePropDetail(idx) {
+            const el = document.getElementById('prop-detail-' + idx);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        function renderWritingArchetypes() {
+            const box = document.getElementById('writingArchetypeBtns');
+            box.innerHTML = WRITING_ARCHETYPES.map(w => `
+                <button onclick="selectWritingArchetype('${w.id}')" class="text-left px-4 py-3 rounded-2xl border transition font-bold text-sm ${w.id === currentWritingId ? 'bg-purple-700 text-white border-purple-700 shadow-md' : 'bg-white hover:bg-purple-50 text-purple-900 border-purple-200'}">
+                    ${w.title}
+                </button>
+            `).join('');
+
+            const curr = WRITING_ARCHETYPES.find(w => w.id === currentWritingId);
+            document.getElementById('writingPromptBox').innerHTML = `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="px-3 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">目標字數：${curr.min}–${curr.max} 字（連標點）</span>
+                </div>
+                <p class="font-bold text-purple-950 text-base">${curr.prompt}</p>
+                <p class="text-sm text-rose-800 bg-white/80 px-3 py-2 rounded-xl border border-rose-200">💡 <strong>${curr.tips}</strong></p>
+            `;
+
+            document.getElementById('sentenceChipsBox').innerHTML = curr.frames.map(f => `
+                <button onclick="insertIntoEssay('${f.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-100 text-sky-900 border border-sky-200 text-sm font-semibold transition shadow-sm">
+                    ＋ ${f}
+                </button>
+            `).join('');
+
+            document.getElementById('wordChipsBox').innerHTML = curr.words.map(w => `
+                <button onclick="insertIntoEssay('${w.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-sm font-bold transition shadow-sm">
+                    💎 ${w}
+                </button>
+            `).join('');
+
+            document.getElementById('sampleComparisonPanel').innerHTML = `
+                <div class="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-2">
+                    <span class="px-3 py-1 rounded-full bg-gray-200 text-gray-800 text-xs font-bold">📄 表現一般示例</span>
+                    <p class="text-base text-gray-700 whitespace-pre-line leading-relaxed">${curr.basicSample}</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-300 space-y-2">
+                    <span class="px-3 py-1 rounded-full bg-emerald-200 text-emerald-900 text-xs font-bold">🏆 高分升級範文</span>
+                    <p class="text-base text-gray-900 whitespace-pre-line leading-relaxed font-medium">${curr.proSample}</p>
+                    <div class="p-3 rounded-xl bg-white/90 border border-emerald-200 text-sm text-emerald-950">
+                        ${curr.commentary}
+                    </div>
+                </div>
+            `;
+            updateWritingStats();
+        }
+
+        function selectWritingArchetype(id) {
+            currentWritingId = id;
+            document.getElementById('sampleComparisonPanel').classList.add('hidden');
+            document.getElementById('toggleSampleBtn').textContent = '👀 展開「一般示例 vs 高分範文點評」';
+            renderWritingArchetypes();
+        }
+
+        function insertIntoEssay(text) {
+            const ta = document.getElementById('essayTextarea');
+            const start = ta.selectionStart || 0;
+            const end = ta.selectionEnd || 0;
+            const val = ta.value;
+            ta.value = val.slice(0, start) + text + val.slice(end);
+            ta.focus();
+            ta.selectionStart = ta.selectionEnd = start + text.length;
+            updateWritingStats();
+        }
+
+        function updateWritingStats() {
+            const ta = document.getElementById('essayTextarea');
+            // Count all non-newline characters (including punctuation, matching HKAT grid paper rules)
+            const raw = (ta.value || '').replace(/\r?\n/g, '');
+            const count = Array.from(raw).length;
+            const curr = WRITING_ARCHETYPES.find(w => w.id === currentWritingId);
+            const badge = document.getElementById('charCountBadge');
+            const grids = Math.ceil(count / 15) * 15;
+
+            badge.textContent = `目前字數：${count} 字（連標點，約佔原稿紙 ${count === 0 ? 0 : grids} 格｜目標 ${curr.min}–${curr.max} 字）`;
+            if (count >= curr.min && count <= curr.max) {
+                badge.className = 'px-4 py-1 rounded-full text-sm font-bold bg-emerald-100 text-emerald-900 border border-emerald-300';
+            } else {
+                badge.className = 'px-4 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300';
+            }
+        }
+
+        function copyEssayText() {
+            const ta = document.getElementById('essayTextarea');
+            if (!ta.value.trim()) {
+                showToast('寫作區仲係空白㗎！');
+                return;
+            }
+            ta.select();
+            document.execCommand('copy');
+            showToast('📋 已複製文章內容到剪貼簿！');
+        }
+
+        function clearEssayText() {
+            document.getElementById('essayTextarea').value = '';
+            updateWritingStats();
+            showToast('已清空寫作區');
+        }
+
+        function toggleSampleComparison() {
+            const panel = document.getElementById('sampleComparisonPanel');
+            const btn = document.getElementById('toggleSampleBtn');
+            const isHidden = panel.classList.toggle('hidden');
+            btn.textContent = isHidden ? '👀 展開「一般示例 vs 高分範文點評」' : '🔼 收合範文點評';
+        }
+
+        // =====================================================================
+        // TAB 4 RENDERING: VOCABULARY VAULT & FLASHCARDS
+        // =====================================================================
+        function switchVaultTab(vtab) {
+            currentVaultTab = vtab;
+            document.querySelectorAll('#vaultSubTabs button').forEach(b => {
+                b.classList.toggle('active', b.dataset.vtab === vtab);
+            });
+            renderVault();
+        }
+
+        function getAllFlashcardPool() {
+            const pool = [];
+            CHAR_50.forEach(c => pool.push({ id: c.id, tag: '性格形容詞・' + c.polarity, front: c.word.replace(/^\d+\.\s*/, ''), back: c.desc }));
+            MORAL_50.forEach(m => pool.push({ id: m.id, tag: '故事道理・' + m.cat, front: m.word.replace(/^\d+\.\s*/, ''), back: m.desc }));
+            SYN_20.forEach(s => pool.push({ id: s.id, tag: '近義詞辨析・' + s.rule, front: s.title.replace(/^\d+\.\s*/, ''), back: s.detail }));
+            WRITE_8_THEMES.forEach((t, ti) => {
+                t.words.forEach((w, wi) => {
+                    pool.push({ id: `w8_${ti}_${wi}`, tag: t.theme, front: w[0], back: w[1] });
+                });
+            });
+            return pool;
+        }
+
+        function renderVault() {
+            const q = (document.getElementById('vaultSearch').value || '').trim().toLowerCase();
+            const starred = getStarredIds();
+            const area = document.getElementById('vaultContentArea');
+
+            if (currentVaultTab === 'char50') {
+                const groups = ['A. 學習與處事態度', 'B. 待人接物與品德', 'C. 個性與智慧', 'D. 負面或需改善'];
+                let html = '';
+                groups.forEach(g => {
+                    const items = CHAR_50.filter(c => c.cat === g && (!q || (c.word + c.desc + c.polarity).toLowerCase().includes(q)));
+                    if (!items.length) return;
+                    html += `
+                        <div class="magic-card p-5 space-y-3">
+                            <h3 class="text-xl font-bold text-purple-950">${g}（共 ${items.length} 個）</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                                ${items.map(c => {
+                                    const isStar = starred.includes(c.id);
+                                    const pBadge = c.polarity.includes('貶') ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800';
+                                    return `
+                                        <div class="p-3.5 rounded-2xl bg-purple-50/50 border border-purple-100 flex flex-col justify-between gap-2">
+                                            <div>
+                                                <div class="flex items-center justify-between gap-1">
+                                                    <span class="font-bold text-purple-950 text-base">${c.word}</span>
+                                                    <div class="flex items-center gap-1">
+                                                        <span class="px-2 py-0.5 rounded-full text-xs font-bold ${pBadge}">${c.polarity}</span>
+                                                        <button onclick="speakCantonese('${c.word.replace(/'/g, "\\'")}')" title="粵語朗讀" class="p-1 hover:bg-purple-100 rounded-lg text-sm">🔊</button>
+                                                        <button onclick="toggleStarId('${c.id}')" title="收藏" class="p-1 hover:bg-amber-100 rounded-lg text-base">${isStar ? '⭐' : '☆'}</button>
+                                                    </div>
+                                                </div>
+                                                <p class="text-sm text-gray-700 mt-1">${c.desc}</p>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                area.innerHTML = html || `<div class="magic-card p-8 text-center text-gray-500">搵唔到符合嘅性格詞。</div>`;
+            } else if (currentVaultTab === 'moral50') {
+                const groups = ['1. 努力與成功', '2. 智慧與學習', '3. 待人接物／社交', '4. 品德與價值觀', '5. 生活與其他'];
+                let html = '';
+                groups.forEach(g => {
+                    const items = MORAL_50.filter(m => m.cat === g && (!q || (m.word + m.desc).toLowerCase().includes(q)));
+                    if (!items.length) return;
+                    html += `
+                        <div class="magic-card p-5 space-y-3">
+                            <h3 class="text-xl font-bold text-emerald-950">💡 ${g}（共 ${items.length} 句）</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${items.map(m => {
+                                    const isStar = starred.includes(m.id);
+                                    return `
+                                        <div class="p-3.5 rounded-2xl bg-emerald-50/50 border border-emerald-100 flex items-start justify-between gap-2">
+                                            <div>
+                                                <p class="font-bold text-emerald-950 text-base">${m.word}</p>
+                                                <p class="text-sm text-gray-700 mt-1">${m.desc}</p>
+                                            </div>
+                                            <div class="flex items-center gap-1 shrink-0">
+                                                <button onclick="speakCantonese('${m.word.replace(/'/g, "\\'")}')" class="p-1 hover:bg-emerald-100 rounded-lg text-sm">🔊</button>
+                                                <button onclick="toggleStarId('${m.id}')" class="p-1 hover:bg-amber-100 rounded-lg text-base">${isStar ? '⭐' : '☆'}</button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+                area.innerHTML = html || `<div class="magic-card p-8 text-center text-gray-500">搵唔到符合嘅道理或諺語。</div>`;
+            } else if (currentVaultTab === 'syn20') {
+                const items = SYN_20.filter(s => !q || (s.title + s.rule + s.detail).toLowerCase().includes(q));
+                area.innerHTML = items.length ? `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        ${items.map(s => {
+                            const isStar = starred.includes(s.id);
+                            return `
+                                <div class="magic-card p-5 space-y-2">
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div>
+                                            <span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">${s.rule}</span>
+                                            <h3 class="text-lg font-bold text-purple-950 mt-1">${s.title}</h3>
+                                        </div>
+                                        <button onclick="toggleStarId('${s.id}')" class="p-1.5 hover:bg-amber-100 rounded-xl text-lg">${isStar ? '⭐' : '☆'}</button>
+                                    </div>
+                                    <p class="text-sm text-gray-800 whitespace-pre-line leading-relaxed bg-rose-50/40 p-3 rounded-xl border border-rose-100">${s.detail}</p>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                ` : `<div class="magic-card p-8 text-center text-gray-500">搵唔到符合嘅近義詞組。</div>`;
+            } else if (currentVaultTab === 'write8') {
+                const themesHtml = WRITE_8_THEMES.map((t, ti) => {
+                    const filteredWords = t.words.map((w, wi) => ({ w, id: `w8_${ti}_${wi}` }))
+                        .filter(item => !q || (item.w[0] + item.w[1] + t.theme).toLowerCase().includes(q));
+                    if (!filteredWords.length) return '';
+                    return `
+                        <div class="magic-card p-5 space-y-3">
+                            <h3 class="text-xl font-bold text-sky-950">${t.theme}</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                ${filteredWords.map(item => {
+                                    const isStar = starred.includes(item.id);
+                                    return `
+                                        <div class="p-3 rounded-2xl bg-sky-50/60 border border-sky-100 flex items-start justify-between gap-2">
+                                            <div>
+                                                <span class="font-bold text-sky-950 text-base">💎 ${item.w[0]}</span>
+                                                <p class="text-sm text-gray-700 mt-0.5">${item.w[1]}</p>
+                                            </div>
+                                            <div class="flex items-center gap-1 shrink-0">
+                                                <button onclick="speakCantonese('${item.w[0]}')" class="p-1 hover:bg-sky-100 rounded-lg text-sm">🔊</button>
+                                                <button onclick="toggleStarId('${item.id}')" class="p-1 hover:bg-amber-100 rounded-lg text-base">${isStar ? '⭐' : '☆'}</button>
+                                            </div>
+                                        </div>
+                                    `;
+                                }).join('')}
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const patternsHtml = `
+                    <div class="magic-card p-5 space-y-3 bg-gradient-to-r from-purple-50 to-indigo-50">
+                        <h3 class="text-xl font-bold text-purple-950">🧱 短文寫作五大萬用高分句式庫</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${SENTENCE_PATTERNS.map(sp => `
+                                <div class="p-3.5 rounded-2xl bg-white border border-purple-200">
+                                    <div class="flex items-center justify-between">
+                                        <span class="font-bold text-purple-900">${sp.name}</span>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">${sp.pattern}</span>
+                                    </div>
+                                    <p class="text-sm text-gray-700 mt-1.5">例：${sp.example}</p>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+                area.innerHTML = (themesHtml + patternsHtml);
+            } else if (currentVaultTab === 'starred') {
+                const pool = getAllFlashcardPool().filter(item => starred.includes(item.id) && (!q || (item.front + item.back).toLowerCase().includes(q)));
+                if (!pool.length) {
+                    area.innerHTML = `<div class="magic-card p-8 text-center text-gray-500">⭐ 收藏夾暫時未有詞語！喺各個詞庫撳一下「☆」就可以將重點詞語收喺呢度集中溫習啦！</div>`;
+                } else {
+                    area.innerHTML = `
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            ${pool.map(item => `
+                                <div class="magic-card p-5 flex items-start justify-between gap-3">
+                                    <div>
+                                        <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">${item.tag}</span>
+                                        <h4 class="text-lg font-bold text-purple-950 mt-1">${item.front}</h4>
+                                        <p class="text-sm text-gray-700 mt-1 whitespace-pre-line">${item.back}</p>
+                                    </div>
+                                    <div class="flex items-center gap-1 shrink-0">
+                                        <button onclick="speakCantonese('${item.front.replace(/'/g, "\\'")}')" class="p-1.5 hover:bg-purple-100 rounded-lg">🔊</button>
+                                        <button onclick="toggleStarId('${item.id}')" class="p-1.5 hover:bg-amber-100 rounded-lg text-lg">⭐</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function openFlashcardModal() {
+            document.getElementById('flashcardModal').classList.remove('hidden');
+            drawFlashcards();
+        }
+        function closeFlashcardModal() {
+            document.getElementById('flashcardModal').classList.add('hidden');
+        }
+        function drawFlashcards() {
+            const pool = getAllFlashcardPool();
+            const shuffled = pool.sort(() => Math.random() - 0.5).slice(0, 5);
+            const starred = getStarredIds();
+            const grid = document.getElementById('flashcardGrid');
+            grid.innerHTML = shuffled.map((card, i) => `
+                <div class="flashcard-scene">
+                    <div id="fc-inner-${i}" onclick="this.classList.toggle('flipped')" class="flashcard-inner">
+                        <div class="flashcard-face bg-gradient-to-br from-purple-50 via-pink-50 to-amber-50 border-2 border-purple-200 shadow-md">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 text-xs font-bold">${card.tag}</span>
+                                <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                                    <button onclick="speakCantonese('${card.front.replace(/'/g, "\\'")}')" class="px-2 py-1 rounded-lg bg-white/80 hover:bg-white text-sm">🔊</button>
+                                    <button onclick="toggleStarId('${card.id}'); this.textContent = getStarredIds().includes('${card.id}') ? '⭐' : '☆';" class="px-2 py-1 rounded-lg bg-white/80 hover:bg-white text-sm">${starred.includes(card.id) ? '⭐' : '☆'}</button>
+                                </div>
+                            </div>
+                            <div class="my-auto text-center py-4">
+                                <p class="text-xl font-bold text-purple-950">${card.front}</p>
+                                <p class="text-xs text-purple-500 mt-3 font-bold">👆 點擊翻開解釋</p>
+                            </div>
+                        </div>
+                        <div class="flashcard-face flashcard-back bg-gradient-to-br from-emerald-50 to-sky-50 border-2 border-emerald-300 shadow-md overflow-y-auto">
+                            <p class="text-xs font-bold text-emerald-800 mb-1">💡 解釋與用法：</p>
+                            <p class="text-sm text-gray-800 whitespace-pre-line leading-relaxed">${card.back}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // =====================================================================
+        // TAB 5 RENDERING: QUIZ + MISTAKE BOOK + LONG-ANSWER DETECTOR
+        // =====================================================================
+        function switchQuizMode(mode) {
+            document.getElementById('quizModeMC').classList.toggle('hidden', mode !== 'mc');
+            document.getElementById('quizModeLong').classList.toggle('hidden', mode !== 'long');
+            document.getElementById('qmode-mc-btn').classList.toggle('active', mode === 'mc');
+            document.getElementById('qmode-long-btn').classList.toggle('active', mode === 'long');
+        }
+
+        function setQuizFilter(cat) {
+            currentQuizFilter = cat;
+            document.querySelectorAll('#quizCatBar button').forEach(b => {
+                b.classList.toggle('active', b.dataset.qcat === cat);
+            });
+            renderMCQuestions();
+        }
+
+        function updateQuizScoreboard() {
+            const mistakes = getMistakeIds();
+            const correctCount = Object.keys(answeredQuestions).filter(qid => {
+                const qObj = MC_QUESTIONS.find(x => x.id === qid);
+                return qObj && answeredQuestions[qid] === qObj.ans;
+            }).length;
+            document.getElementById('quizScoreBoard').textContent = `🏆 本次答對：${correctCount} / ${MC_QUESTIONS.length} 題｜⭐ 錯題本：${mistakes.length} 題`;
+            const mSpan = document.getElementById('mistakeTabCount');
+            if (mSpan) mSpan.textContent = mistakes.length;
+        }
+
+        function renderMCQuestions() {
+            const mistakes = getMistakeIds();
+            const container = document.getElementById('mcQuestionsContainer');
+            const list = MC_QUESTIONS.filter(q => {
+                if (currentQuizFilter === 'ALL') return true;
+                if (currentQuizFilter === 'MISTAKE') return mistakes.includes(q.id);
+                return q.cat === currentQuizFilter;
+            });
+
+            if (!list.length) {
+                container.innerHTML = `<div class="magic-card p-8 text-center text-gray-600">🎉 錯題本目前空空如也！繼續挑戰其他分類題目啦！</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((q, idx) => {
+                const chosen = answeredQuestions[q.id];
+                const isAnswered = chosen !== undefined;
+                const inMistake = mistakes.includes(q.id);
+                return `
+                    <div class="magic-card p-5 md:p-6 space-y-3.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div class="flex items-center gap-2">
+                                <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-900 text-xs font-bold">${q.cat}</span>
+                                ${inMistake ? `<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-xs font-bold">⭐ 錯題本複習中</span>` : ''}
+                            </div>
+                            <button onclick="document.getElementById('hint-${q.id}').classList.toggle('hidden')" class="px-3.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-sm font-bold transition">
+                                🪄 魔法小提示
+                            </button>
+                        </div>
+
+                        <p class="text-lg font-bold text-gray-900 whitespace-pre-line leading-relaxed">${q.q}</p>
+
+                        <div id="hint-${q.id}" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-950 text-sm">
+                            ${q.hint}
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+                            ${q.options.map((opt, oi) => {
+                                let cls = 'bg-white hover:bg-purple-50 border-purple-200 text-gray-800';
+                                if (isAnswered) {
+                                    if (oi === q.ans) cls = 'bg-emerald-100 border-emerald-500 text-emerald-950 font-bold';
+                                    else if (oi === chosen && chosen !== q.ans) cls = 'bg-rose-100 border-rose-400 text-rose-950';
+                                    else cls = 'bg-gray-50 border-gray-200 text-gray-500';
+                                }
+                                return `
+                                    <button onclick="answerMC('${q.id}', ${oi})" class="text-left px-4 py-3 rounded-2xl border-2 transition text-base ${cls}">
+                                        ${opt}
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+
+                        ${isAnswered ? `
+                            <div class="p-4 rounded-2xl ${chosen === q.ans ? 'bg-emerald-50 border border-emerald-300 text-emerald-950' : 'bg-rose-50 border border-rose-300 text-rose-950'} text-sm space-y-2 leading-relaxed">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="font-bold text-base">${chosen === q.ans ? '🎉 破案成功！答對了！' : '💡 差少少！已經自動幫你收錄入「⭐ 錯題本」溫習！'}</span>
+                                    ${(chosen === q.ans && inMistake) ? `<button onclick="removeMistakeId('${q.id}')" class="px-3 py-1 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700">✅ 已掌握，從錯題本移除</button>` : ''}
+                                </div>
+                                <p><strong>🕵🏻‍♀️ 小偵探破案分析：</strong>${q.explain}</p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function answerMC(qid, optionIdx) {
+            const qObj = MC_QUESTIONS.find(x => x.id === qid);
+            if (!qObj) return;
+            answeredQuestions[qid] = optionIdx;
+            if (optionIdx !== qObj.ans) {
+                addMistakeId(qid);
+            }
+            updateQuizScoreboard();
+            renderMCQuestions();
+        }
+
+        function resetQuizProgress() {
+            answeredQuestions = {};
+            updateQuizScoreboard();
+            renderMCQuestions();
+            showToast('🔄 已重置本輪作答狀態（錯題本紀錄仍保留）');
+        }
+
+        // Long Answer Rubric Detector
+        function renderLongQuestions() {
+            const box = document.getElementById('longQuestionsContainer');
+            box.innerHTML = LONG_QUESTIONS.map(lq => `
+                <div class="magic-card p-5 md:p-6 space-y-4">
+                    <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-900 text-xs font-bold border border-rose-200">${lq.badge}</span>
+                    <div class="p-4 rounded-2xl bg-purple-50/70 border border-purple-200 text-base text-gray-800 leading-relaxed">
+                        ${lq.passage}
+                    </div>
+                    <h4 class="text-lg font-bold text-purple-950">${lq.question}</h4>
+                    <textarea id="input-${lq.id}" rows="3" placeholder="${lq.placeholder}" class="w-full p-3.5 rounded-2xl border-2 border-purple-200 focus:outline-none focus:border-purple-500 text-base"></textarea>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="evaluateLongAnswer('${lq.id}')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-rose-500 text-white font-bold text-sm shadow hover:opacity-95 transition">
+                            🔍 啟動評卷雷達自檢
+                        </button>
+                    </div>
+                    <div id="result-${lq.id}" class="hidden space-y-3"></div>
+                </div>
+            `).join('');
+        }
+
+        function hasLongVerbatimCopy(studentText, passageText) {
+            const cleanS = studentText.replace(/[，。！？、：「」『』（）\s]/g, '');
+            const cleanP = passageText.replace(/[，。！？、：「」『』（）\s]/g, '');
+            if (cleanS.length < 18) return false;
+            for (let i = 0; i <= cleanS.length - 18; i++) {
+                const sub = cleanS.slice(i, i + 18);
+                if (cleanP.includes(sub)) return true;
+            }
+            return false;
+        }
+
+        function evaluateLongAnswer(lqid) {
+            const lq = LONG_QUESTIONS.find(x => x.id === lqid);
+            const val = (document.getElementById('input-' + lqid).value || '').trim();
+            const resBox = document.getElementById('result-' + lqid);
+
+            if (!val) {
+                showToast('請先寫低你嘅答案再啟動雷達呀！');
+                return;
+            }
+
+            const isCopied = hasLongVerbatimCopy(val, lq.passage);
+            const checkResults = lq.checks.map(chk => {
+                const hit = chk.keywords.some(kw => val.includes(kw));
+                return { label: chk.label, hit };
+            });
+
+            resBox.classList.remove('hidden');
+            resBox.innerHTML = `
+                <div class="p-4 rounded-2xl bg-white border-2 border-purple-200 space-y-2.5 text-sm">
+                    <h5 class="font-bold text-base text-purple-950">📡 評卷雷達掃描報告：</h5>
+                    <div class="flex items-center gap-2 ${isCopied ? 'text-rose-700 font-bold' : 'text-emerald-700 font-bold'}">
+                        <span>${isCopied ? '⚠️ 原句直抄警報：發現連續超過 18 字直接照抄原文！記得用「🔄 改寫翻譯機」換自己文字作答！' : '✅ 改寫檢查通過：沒有大段照抄原文，做得好！'}</span>
+                    </div>
+                    <ul class="space-y-1.5">
+                        ${checkResults.map(r => `
+                            <li class="flex items-center gap-2 ${r.hit ? 'text-emerald-800' : 'text-amber-800'}">
+                                <span>${r.hit ? '✅' : '🔸'}</span>
+                                <span><strong>${r.label}：</strong>${r.hit ? '已涵蓋相關重點！' : '未偵測到相關字眼，對照下面參考答案檢查有冇漏寫？'}</span>
+                            </li>
+                        `).join('')}
+                    </ul>
+                    <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-950">
+                        ${lq.rubric}
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-950 whitespace-pre-line">
+                        <strong>🌟 滿分參考答案：</strong>\n${lq.modelAns}
+                    </div>
+                </div>
+            `;
+        }
+
+        // =====================================================================
+        // INITIALIZATION
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            renderStrategies();
+            renderMagicProps();
+            renderWritingArchetypes();
+            updateStarCount();
+            renderVault();
+            updateQuizScoreboard();
+            renderMCQuestions();
+            renderLongQuestions();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        });
+    </script>
+</body>
+</html>
