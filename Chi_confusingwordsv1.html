@@ -1,0 +1,1484 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>中文近形字遊戲</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:#e8f3ee; --bg2:#fdeeda; --card:#fffdf8; --card2:#f2f7f3;
+  --ink:#1c2740; --muted:#5d6b80; --line:#d7e3dc;
+  --coral:#e4573d; --coral-soft:#ffe4dd; --teal:#0b8584; --teal-soft:#d9f0ec;
+  --yellow:#e9a800; --yellow-soft:#fff0bf; --violet:#6c5cc4; --violet-soft:#e7e2fb;
+  --pink:#e86a92; --pink-soft:#fde3ec;
+  --green:#178a4c; --green-soft:#dcf3e4; --red:#c93325; --red-soft:#ffe0db;
+  --shadow:0 18px 42px rgba(23,51,59,.14); --shadow-sm:0 6px 18px rgba(23,51,59,.10);
+  --grid-line:rgba(11,133,132,.12);
+  --kai:"DFKai-SB","KaiTi","BiauKai","Noto Serif TC",serif;
+  --sans:"Noto Sans TC","PingFang HK","PingFang TC","Microsoft JhengHei",sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e1622; --bg2:#1a2334; --card:#182436; --card2:#1e2c42;
+    --ink:#f0f4fb; --muted:#a7b4c6; --line:#2c3d55;
+    --coral:#ff8266; --coral-soft:#45251e; --teal:#3ec6c2; --teal-soft:#17393d;
+    --yellow:#ffc93c; --yellow-soft:#40340f; --violet:#ab9bf2; --violet-soft:#2c2750;
+    --pink:#f49ac0; --pink-soft:#422536;
+    --green:#4ade80; --green-soft:#173a26; --red:#ff8a7a; --red-soft:#44201b;
+    --shadow:0 18px 42px rgba(0,0,0,.42); --shadow-sm:0 6px 18px rgba(0,0,0,.35);
+    --grid-line:rgba(62,198,194,.11);
+  }
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family:var(--sans); color:var(--ink);
+  background:
+    radial-gradient(760px 430px at 94% -70px, var(--bg2), transparent 66%),
+    radial-gradient(620px 420px at -120px 34%, var(--pink-soft), transparent 62%),
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+    var(--bg);
+  background-size:auto,auto,44px 44px,44px 44px,auto;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  -webkit-tap-highlight-color:transparent;
+}
+button{font-family:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;padding:18px 18px 56px}
+
+/* ---------- header ---------- */
+.hero{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;padding:10px 2px 18px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:.86rem;color:var(--teal);
+  background:var(--teal-soft);border:1.5px solid var(--teal);border-radius:999px;padding:5px 14px}
+h1{font-family:var(--kai);font-size:clamp(2.3rem,6vw,3.7rem);line-height:1.1;margin:12px 0 8px;letter-spacing:.02em}
+h1 .hl{color:var(--coral);position:relative;white-space:nowrap}
+h1 .hl::after{content:"";position:absolute;left:0;right:0;bottom:.05em;height:.22em;background:var(--yellow);opacity:.5;border-radius:99px;z-index:-1}
+.lede{font-size:1.04rem;line-height:1.72;color:var(--muted);margin:0;max-width:36em}
+.lede b{color:var(--ink)}
+.hero-tiles{display:flex;gap:10px;align-items:center}
+.tile{width:82px;height:82px;background:var(--card);border:2px solid var(--line);border-radius:16px;position:relative;
+  display:grid;place-items:center;font-family:var(--kai);font-size:2.7rem;font-weight:700;box-shadow:var(--shadow-sm);
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px),
+    linear-gradient(45deg,transparent calc(50% - .5px),var(--grid-line) calc(50% - .5px),var(--grid-line) calc(50% + .5px),transparent calc(50% + .5px)),
+    linear-gradient(-45deg,transparent calc(50% - .5px),var(--grid-line) calc(50% - .5px),var(--grid-line) calc(50% + .5px),transparent calc(50% + .5px));
+  background-size:100% 50%,50% 100%,100% 100%,100% 100%}
+.tile small{position:absolute;bottom:5px;font-family:var(--sans);font-size:.64rem;font-weight:900;letter-spacing:.06em}
+.tile:nth-child(1){transform:rotate(-5deg);color:var(--teal)} .tile:nth-child(1) small{color:var(--teal)}
+.tile:nth-child(2){transform:rotate(3deg) translateY(10px);color:var(--coral)} .tile:nth-child(2) small{color:var(--coral)}
+.tile:nth-child(3){transform:rotate(-2deg);color:var(--violet)} .tile:nth-child(3) small{color:var(--violet)}
+.tile:nth-child(4){transform:rotate(5deg) translateY(10px);color:var(--pink)} .tile:nth-child(4) small{color:var(--pink)}
+
+/* ---------- controls ---------- */
+.controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--card);border:2px solid var(--line);
+  border-radius:20px;padding:12px 14px;box-shadow:var(--shadow-sm);margin-bottom:16px}
+.controls .lab{font-weight:900;font-size:.92rem;color:var(--muted)}
+.levels{display:flex;flex-wrap:wrap;gap:7px}
+.level-btn{min-height:44px;border:2px solid var(--line);background:var(--card2);border-radius:999px;
+  font-weight:900;font-size:.98rem;padding:7px 16px;transition:all .15s ease}
+.level-btn:hover{border-color:var(--teal)}
+.level-btn.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.controls .spacer{flex:1}
+.toggle{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:.95rem;min-height:44px;
+  border:2px solid var(--line);background:var(--card2);border-radius:999px;padding:6px 14px 6px 8px}
+.toggle .pill{width:44px;height:25px;border-radius:99px;background:var(--line);position:relative;transition:background .18s ease;flex:none}
+.toggle .pill::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;
+  background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:left .18s ease}
+.toggle[aria-pressed="true"] .pill{background:var(--teal)}
+.toggle[aria-pressed="true"] .pill::after{left:22px}
+.icon-btn{min-height:44px;border:2px solid var(--line);background:var(--card2);border-radius:999px;
+  font-weight:900;padding:7px 16px;font-size:.95rem}
+.icon-btn:hover{border-color:var(--teal)}
+
+/* ---------- layout ---------- */
+.stage{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,.85fr);gap:16px;align-items:start}
+.card{background:var(--card);border:2px solid var(--line);border-radius:26px;box-shadow:var(--shadow);overflow:hidden}
+.stats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:13px 16px;background:var(--card2);border-bottom:2px dashed var(--line)}
+.stat{display:inline-flex;align-items:center;gap:6px;font-weight:900;background:var(--card);border:1.5px solid var(--line);
+  border-radius:999px;padding:5px 14px;font-size:.95rem}
+.stat span.lab2{color:var(--muted);font-size:.78rem;font-weight:700}
+.stat .val{font-variant-numeric:tabular-nums}
+.stat.hot{border-color:var(--yellow);background:var(--yellow-soft)}
+.flame{width:15px;height:18px;flex:none}
+.dots{display:inline-flex;gap:4px}
+.dots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--pink);background:transparent}
+.dots i.on{background:var(--pink)}
+.view{padding:24px clamp(16px,3.4vw,38px) 30px}
+.qmeta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.chip{font-weight:900;font-size:.86rem;border-radius:999px;padding:4px 13px;background:var(--violet-soft);color:var(--violet)}
+.chip.group{background:var(--teal-soft);color:var(--teal);font-family:var(--kai);font-size:1rem;letter-spacing:.1em}
+.chip.review{background:var(--yellow-soft);color:var(--yellow)}
+.wordbox{text-align:center;padding:26px 12px 22px;background:var(--card2);border:2px solid var(--line);border-radius:22px;margin-bottom:18px;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:56px 56px}
+.word{font-family:var(--kai);font-size:clamp(3.4rem,11vw,5.6rem);font-weight:900;line-height:1.25;letter-spacing:.08em;margin:0}
+.blank{display:inline-grid;place-items:center;width:1.12em;height:1.12em;vertical-align:-.16em;margin:0 .05em;
+  border:4px dashed var(--coral);border-radius:18px;color:var(--coral);background:var(--coral-soft)}
+.blank.filled{border-style:solid;border-color:var(--green);background:var(--green-soft);color:var(--green)}
+.hintline{margin:14px auto 0;max-width:30em;font-size:1.06rem;line-height:1.65;color:var(--muted)}
+.hintline b{color:var(--teal)}
+
+/* Kahoot options */
+.options{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.opt{position:relative;min-height:118px;border:0;border-radius:18px;color:#fff;display:flex;align-items:center;
+  justify-content:center;gap:14px;padding:16px 14px;box-shadow:0 6px 0 rgba(0,0,0,.22);
+  transition:transform .12s ease,filter .12s ease,opacity .12s ease}
+.opt:hover:not(:disabled){transform:translateY(-3px);filter:brightness(1.07)}
+.opt:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.opt .shape{width:38px;height:38px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.opt .ch{font-family:var(--kai);font-size:3.6rem;line-height:1;font-weight:900;text-shadow:0 3px 0 rgba(0,0,0,.18)}
+.opt .key{position:absolute;top:9px;right:12px;font-size:.74rem;font-weight:900;opacity:.85;
+  border:1.5px solid rgba(255,255,255,.75);border-radius:6px;padding:0 7px}
+.opt.c0{background:#e21b3c}.opt.c1{background:#1368ce}
+.opt.c2{background:#d89e00}.opt.c3{background:#26890c}
+.opt:disabled{cursor:default}
+.opt.correct{outline:5px solid var(--ink);outline-offset:3px;filter:brightness(1.1)}
+.opt.wrong{animation:shake .42s ease;filter:grayscale(.55) brightness(.8)}
+.opt.dim{opacity:.42}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.opt .mark{position:absolute;bottom:9px;right:12px;width:30px;height:30px}
+
+/* feedback */
+.feedback{margin-top:20px;border-radius:20px;padding:18px 22px;line-height:1.72;display:none}
+.feedback.show{display:block}
+.feedback.good{background:var(--green-soft);border:2px solid var(--green)}
+.feedback.bad{background:var(--red-soft);border:2px solid var(--red)}
+.feedback h3{margin:0 0 6px;font-size:1.32rem}
+.feedback p{margin:4px 0}
+.decomp{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0 6px;font-family:var(--kai)}
+.decomp .piece{display:grid;place-items:center;min-width:56px;height:56px;padding:0 8px;border-radius:14px;
+  background:var(--card);border:2px solid var(--line);font-size:2rem;font-weight:900;position:relative}
+.decomp .piece small{position:absolute;bottom:-1.35em;left:50%;transform:translateX(-50%);
+  font-family:var(--sans);font-size:.7rem;font-weight:900;white-space:nowrap;color:var(--muted)}
+.decomp .piece.rad{border-color:var(--coral);color:var(--coral);background:var(--coral-soft)}
+.decomp .piece.rad small{color:var(--coral)}
+.decomp .piece.result{border-color:var(--green);color:var(--green);background:var(--green-soft)}
+.decomp .op{font-size:1.5rem;font-weight:900;color:var(--muted)}
+.decomp-wrap{padding-bottom:1.5em}
+.mnemonic{font-size:1.08rem;font-weight:700}
+.mnemonic b{color:var(--coral)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:22px}
+.btn{min-height:54px;border-radius:999px;border:2px solid var(--teal);background:var(--teal);color:#fff;
+  font-weight:900;font-size:1.06rem;padding:10px 30px;box-shadow:var(--shadow-sm);display:inline-flex;align-items:center;gap:8px}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:var(--card);color:var(--teal)}
+.btn.pink{background:var(--pink);border-color:var(--pink)}
+.btn.violet{background:var(--violet);border-color:var(--violet)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn.small{min-height:46px;padding:7px 20px;font-size:.98rem}
+
+/* ---------- doll card ---------- */
+.doll-card{position:sticky;top:14px}
+.doll-head{padding:15px 18px 4px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.doll-head h2{font-family:var(--kai);font-size:1.5rem;margin:0}
+.doll-head .count{font-weight:900;color:var(--pink);background:var(--pink-soft);border-radius:999px;padding:4px 13px;font-size:.9rem;white-space:nowrap}
+.doll-stage{margin:10px 16px 0;border-radius:20px;border:2px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg,#fdf3e3 0%,#fde9f1 55%,#e7f4ee 100%)}
+.doll-stage svg{display:block;width:100%;height:auto}
+.parts-row{display:flex;flex-wrap:wrap;gap:6px;padding:13px 16px 2px}
+.part-chip{font-family:var(--kai);font-weight:900;font-size:1rem;border:1.5px dashed var(--line);color:var(--muted);
+  border-radius:999px;padding:3px 13px;background:var(--card2)}
+.part-chip.on{border-style:solid;border-color:var(--pink);color:var(--pink);background:var(--pink-soft)}
+.toybox-row{display:flex;gap:12px;align-items:center;margin:12px 16px 0;background:var(--card2);
+  border:2px dashed var(--line);border-radius:18px;padding:10px 14px}
+.toybox-row.ready{border-color:var(--pink);background:var(--pink-soft);animation:pulse 1.1s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}
+.toybox-svg{width:76px;flex:none}
+.toybox-txt{line-height:1.55;font-weight:700;font-size:.98rem}
+.toybox-txt b{color:var(--pink)}
+.doll-actions{display:flex;flex-wrap:wrap;gap:9px;padding:14px 16px 18px}
+.doll-actions .btn{flex:1;justify-content:center;white-space:nowrap}
+.reset-row{padding:0 16px 16px;text-align:center}
+.reset-link{background:none;border:0;color:var(--muted);font-weight:700;font-size:.88rem;text-decoration:underline;min-height:40px}
+
+/* ---------- modal ---------- */
+.modal-back{position:fixed;inset:0;background:rgba(18,26,42,.55);z-index:60;display:grid;place-items:center;
+  padding:16px;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+.modal{background:var(--card);color:var(--ink);border-radius:26px;box-shadow:var(--shadow);width:min(760px,100%);
+  max-height:calc(100dvh - 40px);overflow:auto;padding:24px clamp(16px,3.5vw,32px) 28px;position:relative}
+.modal h2{font-family:var(--kai);font-size:1.9rem;margin:0 44px 6px 0}
+.modal .sub{color:var(--muted);line-height:1.7;margin:0 0 18px}
+.modal-close{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;
+  border:2px solid var(--line);background:var(--card2);font-size:1.15rem;font-weight:900;line-height:1}
+.choice-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:12px}
+.choice{border:2.5px solid var(--line);background:var(--card2);border-radius:18px;padding:10px 8px 12px;
+  display:flex;flex-direction:column;align-items:center;gap:6px;transition:all .14s ease}
+.choice:hover{border-color:var(--pink);transform:translateY(-3px)}
+.choice svg{width:100%;height:104px}
+.choice .nm{font-weight:900;font-size:1rem}
+.choice .cat{font-size:.78rem;font-weight:700;color:var(--muted)}
+.choice.locked{opacity:.55;cursor:default}
+.choice.locked:hover{border-color:var(--line);transform:none}
+.choice.equipped{border-color:var(--pink);background:var(--pink-soft)}
+.choice .lock{width:26px;height:26px}
+.dress-layout{display:grid;grid-template-columns:230px 1fr;gap:18px;align-items:start}
+.dress-doll{border-radius:18px;border:2px solid var(--line);overflow:hidden;
+  background:linear-gradient(180deg,#fdf3e3,#fde9f1 55%,#e7f4ee)}
+.dress-doll svg{display:block;width:100%;height:auto}
+.cat-tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:13px}
+.cat-tab{min-height:42px;border:2px solid var(--line);background:var(--card2);border-radius:999px;
+  font-weight:900;padding:6px 15px;font-size:.95rem}
+.cat-tab.on{background:var(--violet);border-color:var(--violet);color:#fff}
+.dress-note{color:var(--muted);line-height:1.65;font-size:.94rem;margin:12px 0 0}
+
+/* ---------- 圖鑑 ---------- */
+.book{margin-top:46px}
+.book-head{display:flex;flex-wrap:wrap;gap:14px;align-items:end;justify-content:space-between;margin-bottom:6px}
+.book h2{font-family:var(--kai);font-size:2.05rem;margin:0}
+.book .sub{color:var(--muted);line-height:1.7;margin:4px 0 0}
+.search{display:flex;align-items:center;gap:8px;background:var(--card);border:2px solid var(--line);
+  border-radius:999px;padding:5px 8px 5px 17px;box-shadow:var(--shadow-sm)}
+.search svg{width:19px;height:19px;flex:none}
+.search input{border:0;background:transparent;color:var(--ink);font-family:inherit;font-size:1.05rem;min-height:42px;width:180px;outline:none}
+.search input::placeholder{color:var(--muted)}
+.book-count{color:var(--muted);font-weight:700;margin:12px 2px}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(252px,1fr));gap:14px}
+.group-card{background:var(--card);border:2px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:var(--shadow-sm)}
+.group-card summary{list-style:none;cursor:pointer;padding:16px 18px;min-height:56px;display:flex;align-items:center;gap:11px}
+.group-card summary::-webkit-details-marker{display:none}
+.group-card summary .comp{font-family:var(--kai);font-size:1.05rem;font-weight:900;color:#fff;background:var(--teal);
+  border-radius:10px;padding:3px 10px;flex:none}
+.group-card summary .chars{font-family:var(--kai);font-size:1.85rem;font-weight:900;letter-spacing:.08em;flex:1}
+.group-card summary .toggle2{width:32px;height:32px;flex:none;border-radius:50%;background:var(--teal-soft);color:var(--teal);
+  display:grid;place-items:center;font-weight:900;font-size:1.15rem;transition:transform .2s ease}
+.group-card[open] summary .toggle2{transform:rotate(45deg)}
+.group-body{padding:0 18px 18px;line-height:1.7}
+.grow{display:flex;gap:11px;align-items:baseline;padding:5px 0;border-top:1px dashed var(--line)}
+.grow .c{font-family:var(--kai);font-size:1.65rem;font-weight:900;width:1.25em;text-align:center;color:var(--coral)}
+.grow .r{font-weight:900;color:var(--teal);min-width:2.6em}
+.grow .w{color:var(--muted)} .grow .w b{color:var(--ink)}
+.no-result{text-align:center;color:var(--muted);padding:34px 10px;font-size:1.05rem}
+footer{margin-top:42px;text-align:center;color:var(--muted);line-height:1.85;font-size:.96rem}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:80}
+.confetti i{position:absolute;top:-16px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(112vh) rotate(720deg)}}
+
+@media (max-width:900px){
+  .stage{grid-template-columns:1fr}
+  .doll-card{position:static}
+  .doll-stage{max-width:340px;margin-left:auto;margin-right:auto}
+  .hero-tiles{display:none}
+  .dress-layout{grid-template-columns:1fr}
+  .dress-doll{max-width:240px;margin:0 auto;width:100%}
+}
+@media (max-width:560px){
+  .opt{min-height:104px;gap:9px;padding:12px 8px}
+  .opt .ch{font-size:3rem}
+  .opt .shape{width:30px;height:30px}
+  .search{width:100%} .search input{flex:1;width:auto}
+  .choice-grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .confetti{display:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div>
+      <span class="eyebrow">部件偵探 · 辨字配對</span>
+      <h1>近形字<span class="hl">大挑戰</span></h1>
+      <p class="lede">「操（ ）」應該填場、揚、湯定陽？睇清楚<b>部首</b>就知答案。每答對 5 題，玩具箱就會打開，俾你砌洋娃娃、換靚衫！</p>
+    </div>
+    <div class="hero-tiles" aria-hidden="true">
+      <div class="tile">場<small>土 · 操場</small></div>
+      <div class="tile">揚<small>扌· 表揚</small></div>
+      <div class="tile">湯<small>氵· 喝湯</small></div>
+      <div class="tile">陽<small>阝· 太陽</small></div>
+    </div>
+  </header>
+
+  <div class="controls" aria-label="遊戲設定">
+    <span class="lab">程度</span>
+    <div class="levels" id="levels" role="group" aria-label="選擇程度"></div>
+    <div class="spacer"></div>
+    <button class="toggle" id="hintToggle" type="button" aria-pressed="true"><span class="pill" aria-hidden="true"></span>字義提示</button>
+    <button class="icon-btn" id="soundBtn" type="button" aria-pressed="true">音效：開</button>
+  </div>
+
+  <div class="stage">
+    <!-- 遊戲 -->
+    <main class="card" id="gameCard">
+      <div class="stats">
+        <div class="stat"><span class="lab2">分數</span><span class="val" id="statScore">0</span></div>
+        <div class="stat" id="statStreak">
+          <svg class="flame" viewBox="0 0 24 28" aria-hidden="true"><path d="M12 1c1 6-6 8-6 15a6.5 6.5 0 0 0 13 0c0-4-3-6-4-9-1 2-2 3-3 3 1-3 0-6 0-9z" fill="#f2762e"/><path d="M12 12c.6 3-3 4-3 7a3.4 3.4 0 0 0 6.8 0c0-2.4-2-3.4-3.8-7z" fill="#ffc93c"/></svg>
+          <span class="lab2">連對</span><span class="val" id="statStreakVal">0</span>
+        </div>
+        <div class="stat"><span class="lab2">累計答對</span><span class="val" id="statTotal">0</span></div>
+        <div class="stat"><span class="lab2" id="boxLab">玩具箱</span><span class="dots" id="boxDots" aria-hidden="true"></span></div>
+      </div>
+
+      <section class="view" aria-label="題目">
+        <div class="qmeta">
+          <span class="chip" id="qNum">第 1 題</span>
+          <span class="chip group" id="qGroup"></span>
+          <span class="chip review" id="qReview" hidden>錯題重溫</span>
+        </div>
+        <div class="wordbox">
+          <p class="word" id="word"></p>
+          <p class="hintline" id="hintLine"></p>
+        </div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" aria-live="polite"></div>
+        <div class="actions" id="gameActions" hidden>
+          <button class="btn pink" id="nextBtn" type="button">下一題</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- 洋娃娃 -->
+    <aside class="card doll-card" aria-label="我的洋娃娃">
+      <div class="doll-head">
+        <h2 id="dollTitle">砌洋娃娃</h2>
+        <span class="count" id="dollCount">部件 0 / 8</span>
+      </div>
+      <div class="doll-stage" id="dollStage"></div>
+      <div class="parts-row" id="partsRow"></div>
+      <div class="toybox-row" id="toyboxRow">
+        <div class="toybox-svg" id="toyboxSvg" aria-hidden="true"></div>
+        <div class="toybox-txt" id="toyboxTxt"></div>
+      </div>
+      <div class="doll-actions">
+        <button class="btn pink small" id="openBoxBtn" type="button" disabled>開玩具箱</button>
+        <button class="btn violet small" id="dressBtn" type="button">更衣室</button>
+        <button class="btn ghost small" id="saveBtn" type="button">保存作品</button>
+      </div>
+      <div class="reset-row">
+        <button class="reset-link" id="resetBtn" type="button">重新開始（清除洋娃娃同進度）</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 圖鑑 -->
+  <section class="book" id="book">
+    <div class="book-head">
+      <div>
+        <h2>近形字圖鑑</h2>
+        <p class="sub">撳開每一組字族，睇部首同例子。做功課或者溫習嗰陣，隨時返嚟查。</p>
+      </div>
+      <label class="search">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7" stroke="#0b8584" stroke-width="2.6"/><line x1="16" y1="16" x2="21.5" y2="21.5" stroke="#0b8584" stroke-width="2.6" stroke-linecap="round"/></svg>
+        <input id="searchInput" type="search" placeholder="打一個字嚟查，例如：場" aria-label="搜尋近形字">
+      </label>
+    </div>
+    <p class="book-count" id="bookCount"></p>
+    <div class="groups" id="groups"></div>
+    <p class="no-result" id="noResult" hidden>搵唔到呢個字，試吓打另一個字啦。</p>
+  </section>
+
+  <footer>偵探口訣：揀之前先問自己——呢個詞語同咩有關？水、心、手、腳，定係說話？<br>加油，睿思！</footer>
+</div>
+
+<div id="modalRoot"></div>
+
+<script>
+"use strict";
+/* ================= 程度 ================= */
+var LEVELS = [
+  {id:"k",  name:"幼稚園", lv:0},
+  {id:"p12",name:"初小（小一至小二）", lv:1},
+  {id:"p34",name:"中小（小三至小四）", lv:2},
+  {id:"p56",name:"高小（小五至小六）", lv:3},
+  {id:"all",name:"全級混合挑戰", lv:-1}
+];
+var LEVEL_NAMES = ["幼稚園","初小","中小","高小"];
+
+/* ================= 題庫 =================
+   F(共同部件, 程度, [ [字, 部首, 部首意思, 詞語, 字義提示, 口訣(可選)], ... ])
+   每個字出一題：詞語挖空，四個選項全部係同部件、異部首嘅易混字。 */
+var FAMILIES = [];
+function F(comp, lv, rows){ FAMILIES.push({comp:comp, lv:lv, rows:rows}); }
+
+/* ---- 幼稚園 ---- */
+F("巴",0,[
+ ["爸","父","父親","爸爸","家中男性的家長"],
+ ["把","扌","手","一把傘","拿東西時用的量詞"],
+ ["吧","口","說話的語氣","好吧","說話時用的語氣詞"],
+ ["爬","爪","手腳攀爬","爬山","手腳並用向上移動"]
+]);
+F("包",0,[
+ ["抱","扌","手","擁抱","用手圍住"],
+ ["跑","足","腳","跑步","用腳快速移動"],
+ ["泡","氵","水","泡泡","水面上的小圓球"],
+ ["飽","食","食物","吃飽","吃夠了"]
+]);
+F("也",0,[
+ ["他","亻","人","他們","指別的人"],
+ ["她","女","女子","她們","指女性"],
+ ["地","土","土地","土地","我們站着的地面"],
+ ["池","氵","水","水池","裝水的池子"]
+]);
+F("工",0,[
+ ["紅","糸","絲線和顏色","紅色","像蘋果一樣的顏色"],
+ ["空","穴","洞穴和空間","天空","頭頂上廣闊的地方"],
+ ["江","氵","水","江河","很大的河流"],
+ ["功","力","出力","成功","做到了想做的事"]
+]);
+F("馬",0,[
+ ["媽","女","女子","媽媽","家中女性的家長"],
+ ["嗎","口","說話","好嗎","問問題時用的詞"],
+ ["罵","口","口","罵人","用難聽的話責備人"],
+ ["騎","馬","馬匹","騎馬","坐在馬背上"]
+]);
+F("皮",0,[
+ ["波","氵","水","波浪","水面起伏的紋"],
+ ["坡","土","土地","山坡","斜斜的地面"],
+ ["被","衣","衣服布料","被子","睡覺時蓋的東西"],
+ ["破","石","石頭","打破","弄碎了"]
+]);
+F("少",0,[
+ ["沙","氵","水邊的細粒","沙灘","海邊的細沙地"],
+ ["炒","火","火","炒飯","用鑊煮飯"],
+ ["吵","口","口","吵鬧","聲音很大很亂"],
+ ["妙","女","女子","奇妙","很特別、很神奇","「妙」是少見又美好的意思，所以是「奇妙」。"]
+]);
+F("主",0,[
+ ["住","亻","人","居住","住在一個地方"],
+ ["注","氵","水","注意","專心留意","「注」本來是把水集中倒向一處，引申為專心留意，所以是「注意」。"],
+ ["柱","木","木頭","柱子","支撐屋頂的木頭"],
+ ["往","彳","行走","前往","向某個地方去"]
+]);
+
+/* ---- 初小（小一至小二） ---- */
+F("青",1,[
+ ["晴","日","太陽和天氣","晴天","天氣好，有太陽"],
+ ["清","氵","水","清水","乾淨的水"],
+ ["情","忄","心","心情","心裏的感受"],
+ ["請","言","說話","請坐","有禮貌地邀請別人坐下"],
+ ["睛","目","眼睛","眼睛","用來看東西的器官"]
+]);
+F("舌",1,[
+ ["話","言","說話","說話","用口講"],
+ ["活","氵","水","生活","日常的日子","「活」有氵，水流動不停，引申為有生氣，所以是「生活」。"],
+ ["甜","甘","甜味","甜味","糖的味道"],
+ ["刮","刂","刀","刮風","大風吹過","「刮」有刂，像刀一樣削過，所以是「刮風」。"]
+]);
+F("及",1,[
+ ["級","糸","絲線和次序","年級","學校的級別"],
+ ["吸","口","口","呼吸","吸入空氣"],
+ ["極","木","屋頂最高的木","極點","最盡頭的地方","「極」本來指屋頂最高的一條木，所以有最盡頭的意思，是「極點」。"],
+ ["圾","土","泥土","垃圾","不要的廢物"]
+]);
+F("果",1,[
+ ["課","言","說話","上課","在課室學習"],
+ ["棵","木","樹木","一棵樹","樹的量詞"],
+ ["顆","頁","粒狀的東西","一顆星","圓粒東西的量詞"],
+ ["裹","衣","衣服布料","包裹","包好的郵件"]
+]);
+F("兆",1,[
+ ["桃","木","樹木","桃子","粉紅色的水果"],
+ ["跳","足","腳","跳舞","跟着音樂跳動"],
+ ["逃","辶","行走","逃跑","快快走開，避開危險"],
+ ["挑","扌","手","挑選","用手選出來"]
+]);
+F("寺",1,[
+ ["時","日","時間","時鐘","看時間的工具"],
+ ["詩","言","說話和文字","詩歌","有節奏的文字"],
+ ["持","扌","手","堅持","不放棄"],
+ ["特","牛","牛","特別","與眾不同","「特」本來指一頭牛，後來引申為與眾不同，所以是「特別」。"],
+ ["待","彳","行走和等待","等待","等候"]
+]);
+F("肖",1,[
+ ["消","氵","水","消失","不見了"],
+ ["悄","忄","心","靜悄悄","很安靜，沒有聲音"],
+ ["哨","口","口","口哨","吹出聲音的小工具"],
+ ["削","刂","刀","削鉛筆","用刀把鉛筆弄尖"]
+]);
+F("反",1,[
+ ["飯","食","食物","吃飯","進食"],
+ ["板","木","木頭","木板","平平的木塊"],
+ ["返","辶","行走","返回","回到原來的地方"],
+ ["版","片","片狀物","出版","把書印出來"]
+]);
+F("苗",1,[
+ ["貓","豸","動物","小貓","會喵喵叫的寵物"],
+ ["描","扌","手","描寫","用文字形容"],
+ ["瞄","目","眼睛","瞄準","用眼睛對準目標"],
+ ["喵","口","口","喵喵叫","小貓的叫聲"]
+]);
+F("昜",1,[
+ ["場","土","空地","操場","做運動的空地"],
+ ["揚","扌","手","表揚","稱讚別人做得好"],
+ ["湯","氵","水","喝湯","用口飲湯水"],
+ ["陽","阝","太陽升起的地方","太陽","白天發光發熱的星球"],
+ ["楊","木","樹木","楊柳","一種樹木"]
+]);
+F("亥",1,[
+ ["刻","刂","刀","時刻","時間的單位","「刻」有刂，古時在木上刻記號來記時間，所以是「時刻」。"],
+ ["該","言","說話","應該","理應要做"],
+ ["孩","子","小朋友","孩子","小朋友"],
+ ["核","木","樹木和果實","果核","水果中間的硬核"],
+ ["咳","口","口","咳嗽","喉嚨不舒服發出的聲音"]
+]);
+F("央",1,[
+ ["英","艹","花草","英雄","很勇敢的人","「英」本來指花，後來指傑出的人，所以是「英雄」。"],
+ ["映","日","光線","反映","顯示出來"],
+ ["秧","禾","禾苗","秧苗","年幼的稻苗"],
+ ["殃","歹","災難","災殃","不好的災難"]
+]);
+F("令",1,[
+ ["冷","冫","冰","寒冷","天氣很凍"],
+ ["鈴","金","金屬","鈴聲","鈴鐺的聲音"],
+ ["領","頁","頭","帶領","帶着大家走","「領」有頁，頁同頭有關，帶頭的人就是「帶領」。"],
+ ["齡","齒","牙齒","年齡","多少歲","古時看牙齒猜年紀，所以「齡」有齒，是「年齡」。"],
+ ["嶺","山","山","山嶺","連綿的山"]
+]);
+F("占",1,[
+ ["站","立","站立","車站","等車的地方"],
+ ["戰","戈","兵器","戰爭","打仗"],
+ ["點","黑","黑點","重點","最重要的部分"],
+ ["店","广","房屋","商店","買東西的地方"],
+ ["黏","黍","穀物的黏性","黏貼","貼住不掉"]
+]);
+F("交",1,[
+ ["校","木","木頭","學校","學習的地方","「校」有木，古時的學校用木做欄杆圍着，所以是「學校」。"],
+ ["較","車","車輛","比較","比一比誰多誰少"],
+ ["郊","阝","地方","郊外","城市外面的地方"],
+ ["餃","食","食物","餃子","包着餡的食物"]
+]);
+
+/* ---- 中小（小三至小四） ---- */
+F("采",2,[
+ ["菜","艹","植物","蔬菜","綠色的食物"],
+ ["彩","彡","花紋和色彩","彩虹","雨後天空的七色弧"],
+ ["踩","足","腳","踩踏","用腳踏上去"],
+ ["睬","目","眼睛","理睬","理會別人"]
+]);
+F("扁",2,[
+ ["遍","辶","行走","遍地","到處都是"],
+ ["編","糸","絲線","編故事","想出並寫下故事"],
+ ["偏","亻","人","偏心","不公平地偏向一邊"],
+ ["篇","竹","竹簡和文字","一篇","文章的量詞"]
+]);
+F("喿",2,[
+ ["燥","火","火","乾燥","沒有水分"],
+ ["躁","足","腳","急躁","心急，坐不定","「躁」有足，急得連腳也動來動去，所以是「急躁」。"],
+ ["噪","口","口","噪音","嘈吵的聲音"],
+ ["澡","氵","水","洗澡","用水洗身體"]
+]);
+F("堯",2,[
+ ["澆","氵","水","澆花","給花淋水"],
+ ["燒","火","火","燃燒","着火燒起來"],
+ ["繞","糸","絲線","圍繞","圍在四周"],
+ ["曉","日","太陽和天亮","知曉","知道、明白"]
+]);
+F("責",2,[
+ ["積","禾","穀物","積木","一塊塊疊起來的玩具","「積」有禾，穀物一點一點累積起來，所以是「積木」。"],
+ ["績","糸","絲線","成績","考試的結果"],
+ ["債","亻","人","欠債","欠別人錢"],
+ ["漬","氵","水","污漬","弄髒留下的痕跡"]
+]);
+F("俞",2,[
+ ["愉","忄","心","愉快","開心快樂"],
+ ["逾","辶","行走","逾期","超過期限"],
+ ["喻","口","口","比喻","用一樣東西形容另一樣"],
+ ["輸","車","車輛","輸贏","比賽的勝負"],
+ ["偷","亻","人","小偷","偷東西的人"]
+]);
+F("曼",2,[
+ ["慢","忄","心","慢慢","速度不快"],
+ ["漫","氵","水","漫畫","有圖畫的故事書","「漫」有氵，水滿溢出來，引申為隨意，所以是「漫畫」。"],
+ ["饅","食","食物","饅頭","蒸的麵食"],
+ ["蔓","艹","植物","藤蔓","植物長長的莖"]
+]);
+F("莫",2,[
+ ["模","木","木頭和模型","模型","照樣子做的小東西"],
+ ["摸","扌","手","摸摸","用手輕輕碰"],
+ ["漠","氵","廣闊無邊","沙漠","很多沙、很少水的地方","「漠」指廣闊無邊，沙漠一望無際，所以是「沙漠」。"],
+ ["墓","土","泥土","掃墓","到墳墓前拜祭"]
+]);
+F("直",2,[
+ ["植","木","樹木","植物","花草樹木"],
+ ["值","亻","人","價值","東西值多少"],
+ ["置","罒","網","放置","放好東西"],
+ ["殖","歹","生長繁殖","繁殖","生出更多後代","「殖」指生長繁殖，植物和動物都會繁殖，所以是「繁殖」。"]
+]);
+F("曷",2,[
+ ["喝","口","口","喝水","用口飲水"],
+ ["渴","氵","水","口渴","身體缺水，想飲水"],
+ ["揭","扌","手","揭開","掀開蓋子"],
+ ["歇","欠","休息","歇息","停下來休息"],
+ ["褐","衣","衣服","褐色","像泥土的顏色"]
+]);
+F("倉",2,[
+ ["創","刂","刀","創作","做出新作品"],
+ ["搶","扌","手","搶奪","用力奪走"],
+ ["槍","木","木頭","手槍","一種武器","「槍」有木，古時的槍是木柄的，所以是「手槍」。"],
+ ["蒼","艹","草","蒼天","天空","「蒼」有艹，草和天空都是青色的，所以是「蒼天」。"]
+]);
+F("兼",2,[
+ ["謙","言","說話","謙虛","不驕傲"],
+ ["嫌","女","女子","嫌棄","不喜歡而避開","「嫌」是心裏不滿意，所以是「嫌棄」。"],
+ ["歉","欠","欠缺","道歉","說對不起"],
+ ["廉","广","房屋","廉潔","不貪心"]
+]);
+F("監",2,[
+ ["藍","艹","植物染料","藍色","像天空的顏色"],
+ ["籃","竹","竹子","籃子","裝東西的竹器"],
+ ["覽","見","看見","展覽","展示物品給人看"],
+ ["濫","氵","水","氾濫","水滿溢出來"]
+]);
+F("僉",2,[
+ ["檢","木","木頭","檢查","仔細查看"],
+ ["險","阝","山丘和地勢","危險","不安全"],
+ ["臉","月","肉","臉蛋","面部"],
+ ["驗","馬","馬","驗證","證明是真的","「驗」有馬，古時要驗證馬的好壞，所以是「驗證」。"],
+ ["簽","竹","竹簡","簽名","寫下自己的名字"]
+]);
+F("昔",2,[
+ ["錯","金","金屬","錯誤","做錯了","「錯」有金，古時指鑲嵌金屬，後來引申為錯誤。"],
+ ["借","亻","人","借書","暫時拿來用"],
+ ["惜","忄","心","珍惜","好好愛護"],
+ ["措","扌","手","措施","處理事情的方法"],
+ ["醋","酉","酒","白醋","酸酸的調味料"]
+]);
+F("岡",2,[
+ ["鋼","金","金屬","鋼琴","一種樂器"],
+ ["剛","刂","刀","剛才","不久之前","「剛」有刂，剛切斷，引申為剛剛，所以是「剛才」。"],
+ ["綱","糸","絲線","大綱","主要的內容","「綱」有糸，是網的總繩，引申為主要部分，所以是「大綱」。"],
+ ["崗","山","山","崗位","工作的職位"]
+]);
+F("奐",2,[
+ ["換","扌","手","交換","互相換東西"],
+ ["喚","口","口","呼喚","大聲叫人"],
+ ["煥","火","火光","煥然一新","變得全新明亮"],
+ ["渙","氵","水","渙散","散開不集中"]
+]);
+F("吾",2,[
+ ["語","言","說話","語言","說話的文字系統"],
+ ["悟","忄","心","領悟","明白道理"],
+ ["梧","木","樹木","梧桐","一種樹木"],
+ ["捂","扌","手","捂住","用手蓋住"]
+]);
+F("侖",2,[
+ ["論","言","說話","討論","一起商量"],
+ ["輪","車","車輛","車輪","車的圓輪"],
+ ["倫","亻","人","倫理","做人的道理"],
+ ["淪","氵","水","淪陷","被攻陷"]
+]);
+F("亡",2,[
+ ["忙","忄","心","忙碌","很多事要做"],
+ ["忘","心","心","忘記","記不起"],
+ ["芒","艹","草","光芒","閃亮的光","「芒」有艹，是草尖，引申為光的尖芒，所以是「光芒」。"],
+ ["盲","目","眼睛","盲人","看不見的人"],
+ ["荒","艹","草","荒地","長滿野草、沒人用的地"]
+]);
+
+/* ---- 高小（小五至小六） ---- */
+F("票",3,[
+ ["漂","氵","水","漂浮","浮在水面"],
+ ["飄","風","風","飄揚","隨風飛揚"],
+ ["鏢","金","金屬","飛鏢","投擲的武器"],
+ ["瓢","瓜","瓜","水瓢","舀水的工具"]
+]);
+F("叚",3,[
+ ["假","亻","人","假期","放假的日子"],
+ ["霞","雨","雨天和雲霞","晚霞","黃昏的彩雲"],
+ ["瑕","玉","玉石","瑕疵","小毛病"],
+ ["蝦","虫","蟲","蝦子","海鮮的一種"]
+]);
+F("夋",3,[
+ ["俊","亻","人","英俊","男子好看"],
+ ["駿","馬","馬","駿馬","跑得快的好馬"],
+ ["峻","山","山","峻嶺","高而陡的山嶺"],
+ ["酸","酉","酒和醋","酸味","檸檬的味道"]
+]);
+F("辟",3,[
+ ["避","辶","行走","避開","躲開"],
+ ["壁","土","泥土和牆","牆壁","屋子的牆"],
+ ["臂","月","肉","手臂","手的上半部"],
+ ["闢","門","門","開闢","開拓新地方"]
+]);
+F("巠",3,[
+ ["經","糸","絲線","經過","走過某處","「經」有糸，是織布的經線，引申為經過。"],
+ ["輕","車","車輛","輕鬆","不重、沒壓力"],
+ ["徑","彳","行走","路徑","走的路線"],
+ ["勁","力","力氣","強勁","力量很強"],
+ ["莖","艹","植物","花莖","花下面支撐的枝"]
+]);
+F("敝",3,[
+ ["幣","巾","布帛","錢幣","錢"],
+ ["弊","廾","雙手","作弊","用不正當方法"],
+ ["蔽","艹","草","遮蔽","遮住"],
+ ["瞥","目","眼睛","瞥見","很快地看一眼"]
+]);
+F("堇",3,[
+ ["勤","力","出力","勤力","努力不懶惰"],
+ ["謹","言","說話","謹慎","小心細心"],
+ ["僅","亻","人","僅僅","只有"],
+ ["槿","木","樹木","木槿","一種花"]
+]);
+
+/* 由字族生成題目：一字一題 */
+var QUESTIONS = [];
+FAMILIES.forEach(function(fam){
+  fam.rows.forEach(function(r){
+    QUESTIONS.push({
+      id: fam.comp + "-" + r[0],
+      comp: fam.comp, lv: fam.lv,
+      ch: r[0], rad: r[1], radMean: r[2], word: r[3], hint: r[4],
+      mnemonic: r[5] || ("「" + r[1] + "」部同" + r[2] + "有關，所以是「" + r[3] + "」。"),
+      family: fam
+    });
+  });
+});
+</script>
+<script>
+"use strict";
+/* ================= 洋娃娃部件（手繪風 SVG，座標 320x420） ================= */
+var SKIN = "#ffd9bd", SKIN_LINE = "#a96a4a";
+var PARTS = [
+ {id:"head", name:"頭", box:[86,34,148,148], svg:
+   '<rect x="147" y="146" width="26" height="34" rx="9" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3"/>' +
+   '<circle cx="160" cy="108" r="58" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3.5"/>'},
+ {id:"body", name:"身", box:[92,158,136,130], svg:
+   '<path d="M114,184 Q160,170 206,184 L201,258 Q160,274 119,258 Z" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3.5" stroke-linejoin="round"/>' +
+   '<path d="M122,190 Q160,206 198,190 L195,246 Q160,258 125,246 Z" fill="#ffffff" stroke="#f0a6bf" stroke-width="3" stroke-linejoin="round"/>' +
+   '<path d="M119,246 Q160,260 201,246 L200,266 Q160,280 120,266 Z" fill="#fde3ec" stroke="#f0a6bf" stroke-width="3" stroke-linejoin="round"/>'},
+ {id:"hands", name:"手", box:[48,166,224,132], svg:
+   '<path d="M118,192 Q92,228 82,266" fill="none" stroke="'+SKIN+'" stroke-width="27" stroke-linecap="round"/>' +
+   '<path d="M118,192 Q92,228 82,266" fill="none" stroke="'+SKIN_LINE+'" stroke-width="31" stroke-linecap="round" opacity="0"/>' +
+   '<path d="M202,192 Q228,228 238,266" fill="none" stroke="'+SKIN+'" stroke-width="27" stroke-linecap="round"/>' +
+   '<circle cx="80" cy="278" r="16" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3"/>' +
+   '<circle cx="240" cy="278" r="16" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3"/>' +
+   '<path d="M72,286 q4,6 9,7 M248,286 q-4,6 -9,7" fill="none" stroke="'+SKIN_LINE+'" stroke-width="2.4" stroke-linecap="round"/>'},
+ {id:"feet", name:"腳", box:[92,258,136,152], svg:
+   '<path d="M140,272 L134,376" stroke="'+SKIN+'" stroke-width="31" stroke-linecap="round"/>' +
+   '<path d="M180,272 L186,376" stroke="'+SKIN+'" stroke-width="31" stroke-linecap="round"/>' +
+   '<ellipse cx="128" cy="392" rx="25" ry="12" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3"/>' +
+   '<ellipse cx="192" cy="392" rx="25" ry="12" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3"/>'},
+ {id:"eyes", name:"眼", box:[92,62,136,88], svg:
+   '<path d="M120,84 Q137,76 154,84 M166,84 Q183,76 200,84" fill="none" stroke="#7a4a2b" stroke-width="4" stroke-linecap="round"/>' +
+   '<ellipse cx="137" cy="107" rx="13" ry="15" fill="#ffffff" stroke="#5b3a29" stroke-width="2.6"/>' +
+   '<ellipse cx="183" cy="107" rx="13" ry="15" fill="#ffffff" stroke="#5b3a29" stroke-width="2.6"/>' +
+   '<circle cx="137" cy="109" r="7.5" fill="#5b3a29"/><circle cx="183" cy="109" r="7.5" fill="#5b3a29"/>' +
+   '<circle cx="140" cy="105" r="2.8" fill="#ffffff"/><circle cx="186" cy="105" r="2.8" fill="#ffffff"/>' +
+   '<path d="M124,98 l-7,-5 M126,93 l-5,-7 M196,98 l7,-5 M194,93 l5,-7" stroke="#5b3a29" stroke-width="3" stroke-linecap="round"/>'},
+ {id:"ears", name:"耳", box:[76,66,168,88], svg:
+   '<ellipse cx="101" cy="112" rx="13" ry="18" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3"/>' +
+   '<ellipse cx="219" cy="112" rx="13" ry="18" fill="'+SKIN+'" stroke="'+SKIN_LINE+'" stroke-width="3"/>' +
+   '<path d="M99,104 q7,8 0,16 M221,104 q-7,8 0,16" fill="none" stroke="'+SKIN_LINE+'" stroke-width="2.4" stroke-linecap="round"/>'},
+ {id:"nose", name:"鼻", box:[120,74,80,80], svg:
+   '<path d="M163,110 Q168,122 160,128 Q154,131 150,127" fill="none" stroke="'+SKIN_LINE+'" stroke-width="3.4" stroke-linecap="round"/>'},
+ {id:"mouth", name:"口", box:[108,100,104,76], svg:
+   '<ellipse cx="116" cy="134" rx="13" ry="8" fill="#ffb3c2" opacity=".75"/>' +
+   '<ellipse cx="204" cy="134" rx="13" ry="8" fill="#ffb3c2" opacity=".75"/>' +
+   '<path d="M142,138 Q160,156 178,138 Q160,146 142,138 Z" fill="#e86a92" stroke="#c24d74" stroke-width="2.6" stroke-linejoin="round"/>'}
+];
+function partById(id){ for(var i=0;i<PARTS.length;i++) if(PARTS[i].id===id) return PARTS[i]; return null; }
+
+/* ================= 衣櫥服飾 ================= */
+var CATS = [
+ {id:"hair", name:"髮型"}, {id:"hat", name:"帽子"}, {id:"top", name:"上衣／裙子"},
+ {id:"bottom", name:"褲子／裙子"}, {id:"shoes", name:"鞋子"}, {id:"glasses", name:"眼鏡"},
+ {id:"accessory", name:"背包／飾物"}
+];
+function bow(cx,cy,s,color){
+  return '<g transform="translate('+cx+','+cy+') scale('+s+')">' +
+    '<path d="M0,0 L-20,-11 Q-26,0 -20,11 Z M0,0 L20,-11 Q26,0 20,11 Z" fill="'+color+'" stroke="rgba(0,0,0,.18)" stroke-width="2" stroke-linejoin="round"/>' +
+    '<circle r="6" fill="'+color+'" stroke="rgba(0,0,0,.18)" stroke-width="2"/></g>';
+}
+function star(cx,cy,r,color){
+  var pts=[],i,a,rr;
+  for(i=0;i<10;i++){ a=-Math.PI/2+i*Math.PI/5; rr=(i%2?r*.48:r);
+    pts.push((cx+rr*Math.cos(a)).toFixed(1)+","+(cy+rr*Math.sin(a)).toFixed(1)); }
+  return '<polygon points="'+pts.join(" ")+'" fill="'+color+'" stroke="rgba(0,0,0,.16)" stroke-width="2" stroke-linejoin="round"/>';
+}
+var ITEMS = [
+ /* 髮型 */
+ {id:"hair-long",cat:"hair",name:"長長捲髮",box:[58,16,204,220],
+  back:'<path d="M160,36 C94,36 80,98 87,172 C92,228 82,272 97,306 L223,306 C238,272 228,228 233,172 C240,98 226,36 160,36 Z" fill="#7a4a2b" stroke="#5b3520" stroke-width="3.5" stroke-linejoin="round"/>' +
+       '<path d="M104,120 q-6,80 4,150 M216,120 q6,80 -4,150" fill="none" stroke="#96603a" stroke-width="5" stroke-linecap="round"/>',
+  front:'<path d="M101,108 C98,52 126,36 160,36 C194,36 222,52 219,108 C202,76 184,64 160,64 C136,64 118,76 101,108 Z" fill="#7a4a2b" stroke="#5b3520" stroke-width="3" stroke-linejoin="round"/>'},
+ {id:"hair-twin",cat:"hair",name:"雙馬尾",box:[40,16,240,220],
+  back:'<ellipse cx="80" cy="176" rx="31" ry="82" fill="#4a3226" stroke="#33221a" stroke-width="3.5" transform="rotate(7 80 176)"/>' +
+       '<ellipse cx="240" cy="176" rx="31" ry="82" fill="#4a3226" stroke="#33221a" stroke-width="3.5" transform="rotate(-7 240 176)"/>',
+  front:'<path d="M100,104 C98,50 128,36 160,36 C192,36 222,50 220,104 C204,72 184,62 160,62 C136,62 116,72 100,104 Z" fill="#4a3226" stroke="#33221a" stroke-width="3" stroke-linejoin="round"/>' +
+        bow(102,58,1,"#f78fb0") + bow(218,58,1,"#f78fb0")},
+ {id:"hair-bob",cat:"hair",name:"齊陰短髮",box:[70,16,180,200],
+  back:'<path d="M160,34 C100,34 88,84 92,140 L96,196 Q160,214 224,196 L228,140 C232,84 220,34 160,34 Z" fill="#2e2a33" stroke="#1d1a22" stroke-width="3.5" stroke-linejoin="round"/>',
+  front:'<path d="M100,98 C100,48 128,34 160,34 C192,34 220,48 220,98 L196,80 Q160,92 124,80 Z" fill="#2e2a33" stroke="#1d1a22" stroke-width="3" stroke-linejoin="round"/>'},
+ {id:"hair-bun",cat:"hair",name:"丸子頭",box:[76,0,168,150],
+  back:'',
+  front:'<circle cx="160" cy="34" r="25" fill="#96603a" stroke="#6e4426" stroke-width="3.5"/>' +
+        '<path d="M102,102 C102,54 128,40 160,40 C192,40 218,54 218,102 C200,70 182,60 160,60 C138,60 120,70 102,102 Z" fill="#96603a" stroke="#6e4426" stroke-width="3" stroke-linejoin="round"/>' +
+        bow(188,30,.85,"#ffd23f")},
+ /* 帽子 */
+ {id:"hat-straw",cat:"hat",name:"草帽",box:[56,8,208,96],
+  front:'<path d="M116,64 C120,28 200,28 204,64 Z" fill="#f6d98b" stroke="#c9a24d" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<ellipse cx="160" cy="66" rx="90" ry="18" fill="#f9e3a6" stroke="#c9a24d" stroke-width="3.5"/>' +
+        '<path d="M116,58 Q160,70 204,58 L204,66 Q160,78 116,66 Z" fill="#f78fb0"/>'},
+ {id:"hat-beret",cat:"hat",name:"貝雷帽",box:[76,8,180,96],
+  front:'<ellipse cx="170" cy="54" rx="64" ry="21" fill="#c94f6d" stroke="#9c3852" stroke-width="3.5" transform="rotate(-8 170 54)"/>' +
+        '<path d="M170,36 q2,-10 9,-13" fill="none" stroke="#9c3852" stroke-width="4" stroke-linecap="round"/>'},
+ {id:"hat-cap",cat:"hat",name:"鴨舌帽",box:[64,14,192,92],
+  front:'<path d="M104,72 C110,34 210,34 216,72 Z" fill="#12a5a3" stroke="#0b7472" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<ellipse cx="160" cy="74" rx="80" ry="14" fill="#0b8584" stroke="#0b7472" stroke-width="3"/>' +
+        '<circle cx="160" cy="38" r="7" fill="#ffd23f" stroke="#c9a24d" stroke-width="2.5"/>'},
+ {id:"hat-crown",cat:"hat",name:"小皇冠",box:[88,4,144,92],
+  front:'<polygon points="114,68 110,26 140,48 160,20 180,48 210,26 206,68" fill="#ffd23f" stroke="#c9a24d" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<circle cx="136" cy="58" r="6" fill="#e86a92"/><circle cx="160" cy="54" r="7" fill="#4cc9d8"/><circle cx="184" cy="58" r="6" fill="#9b7ede"/>'},
+ /* 上衣／裙子 */
+ {id:"top-pinkdress",cat:"top",name:"粉紅連身裙",dress:true,box:[66,158,188,196],
+  front:'<path d="M122,178 L198,178 L212,244 L240,320 Q160,342 80,320 L108,244 Z" fill="#f78fb0" stroke="#d1608a" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M122,178 Q160,200 198,178 L194,196 Q160,214 126,196 Z" fill="#ffffff"/>' +
+        '<circle cx="118" cy="282" r="6" fill="#ffffff" opacity=".8"/><circle cx="160" cy="300" r="6" fill="#ffffff" opacity=".8"/><circle cx="202" cy="282" r="6" fill="#ffffff" opacity=".8"/>' +
+        bow(160,222,1,"#e4573d")},
+ {id:"top-tee",cat:"top",name:"黃色T恤",box:[66,158,188,126],
+  front:'<path d="M114,180 L82,214 L108,234 L117,220 L119,264 L201,264 L203,220 L212,234 L238,214 L206,180 Q160,200 114,180 Z" fill="#ffd23f" stroke="#d9a90f" stroke-width="3.5" stroke-linejoin="round"/>' +
+        star(160,232,17,"#ffffff")},
+ {id:"top-lavdress",cat:"top",name:"薰衣草裙",dress:true,box:[66,158,188,196],
+  front:'<path d="M122,178 L198,178 L210,242 L236,318 Q160,340 84,318 L110,242 Z" fill="#b7a6ea" stroke="#8d78cf" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M110,242 Q160,258 210,242 L214,258 Q160,274 106,258 Z" fill="#8d78cf"/>' +
+        star(124,288,10,"#ffffff") + star(196,292,10,"#ffffff") + star(160,222,12,"#ffd23f")},
+ {id:"top-sailor",cat:"top",name:"水手服",box:[66,158,188,126],
+  front:'<path d="M114,180 L82,214 L108,234 L117,220 L119,264 L201,264 L203,220 L212,234 L238,214 L206,180 Q160,200 114,180 Z" fill="#ffffff" stroke="#b9c6d8" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M122,180 L160,222 L198,180 L206,180 L160,236 L114,180 Z" fill="#2e4a7a"/>' +
+        bow(160,224,.95,"#e4573d")},
+ /* 褲子／裙子 */
+ {id:"bot-jeans",cat:"bottom",name:"牛仔褲",box:[92,236,136,156],
+  front:'<path d="M118,250 L202,250 L207,378 L172,378 L160,294 L148,378 L113,378 Z" fill="#4a7fbc" stroke="#35619a" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M118,268 Q160,278 202,268 M126,282 q10,10 22,4 M194,282 q-10,10 -22,4" fill="none" stroke="#35619a" stroke-width="3"/>' +
+        '<path d="M114,362 L148,362 M172,362 L206,362" stroke="#35619a" stroke-width="4"/>'},
+ {id:"bot-skirt",cat:"bottom",name:"粉紅紗裙",box:[72,236,176,118],
+  front:'<path d="M116,250 L204,250 L234,324 Q160,344 86,324 Z" fill="#f4a7c3" stroke="#d97ba3" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M136,256 L124,326 M160,258 L160,332 M184,256 L196,326" fill="none" stroke="#e58bb2" stroke-width="4" stroke-linecap="round"/>' +
+        '<rect x="114" y="244" width="92" height="15" rx="7" fill="#e86a92"/>'},
+ {id:"bot-shorts",cat:"bottom",name:"薄荷短褲",box:[92,236,136,96],
+  front:'<path d="M116,250 L204,250 L209,314 L166,314 L160,284 L154,314 L111,314 Z" fill="#7fd1b9" stroke="#4da98d" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M116,268 Q160,278 204,268" fill="none" stroke="#4da98d" stroke-width="3"/>' +
+        '<circle cx="160" cy="262" r="5" fill="#ffffff" stroke="#4da98d" stroke-width="2"/>'},
+ /* 鞋子 */
+ {id:"shoe-mary",cat:"shoes",name:"紅色皮鞋",box:[86,352,148,62],
+  front:'<path d="M104,392 Q104,372 128,372 Q152,372 154,392 Q154,404 128,404 Q104,404 104,392 Z" fill="#e4573d" stroke="#b93a26" stroke-width="3"/>' +
+        '<path d="M166,392 Q166,372 192,372 Q216,372 216,392 Q216,404 192,404 Q166,404 166,392 Z" fill="#e4573d" stroke="#b93a26" stroke-width="3"/>' +
+        '<path d="M108,380 Q128,388 150,380 M170,380 Q192,388 212,380" fill="none" stroke="#ffffff" stroke-width="4"/>'},
+ {id:"shoe-sneaker",cat:"shoes",name:"運動鞋",box:[86,348,148,66],
+  front:'<path d="M102,394 L104,374 Q128,364 150,376 L156,394 Q156,405 128,405 Q102,405 102,394 Z" fill="#ffffff" stroke="#4a7fbc" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M164,394 L170,376 Q192,364 216,374 L218,394 Q218,405 192,405 Q164,405 164,394 Z" fill="#ffffff" stroke="#4a7fbc" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M102,396 L156,396 M164,396 L218,396" stroke="#e4573d" stroke-width="6"/>' +
+        '<path d="M118,378 l14,5 M122,372 l14,5 M188,378 l14,-5 M184,372 l14,-5" stroke="#4a7fbc" stroke-width="3.4" stroke-linecap="round"/>'},
+ {id:"shoe-ballet",cat:"shoes",name:"芭蕾舞鞋",box:[86,330,148,84],
+  front:'<path d="M118,338 L146,368 M146,338 L118,368 M174,338 L202,368 M202,338 L174,368" stroke="#e86a92" stroke-width="5" stroke-linecap="round"/>' +
+        '<ellipse cx="128" cy="392" rx="26" ry="13" fill="#f7b8cd" stroke="#d97ba3" stroke-width="3"/>' +
+        '<ellipse cx="192" cy="392" rx="26" ry="13" fill="#f7b8cd" stroke="#d97ba3" stroke-width="3"/>' +
+        bow(128,380,.6,"#e86a92") + bow(192,380,.6,"#e86a92")},
+ {id:"shoe-boots",cat:"shoes",name:"小靴子",box:[86,318,148,96],
+  front:'<path d="M112,330 L150,330 L152,392 L158,392 Q160,406 132,406 L106,406 Q102,392 110,390 Z" fill="#a06a42" stroke="#7c4f2c" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M170,330 L208,330 L210,390 Q218,392 214,406 L188,406 Q160,406 162,392 L168,392 Z" fill="#a06a42" stroke="#7c4f2c" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<rect x="110" y="326" width="42" height="14" rx="6" fill="#c98d5f"/><rect x="168" y="326" width="42" height="14" rx="6" fill="#c98d5f"/>'},
+ /* 眼鏡 */
+ {id:"glass-round",cat:"glasses",name:"圓框眼鏡",box:[84,66,152,84],
+  front:'<circle cx="137" cy="107" r="25" fill="rgba(255,255,255,.16)" stroke="#6c5cc4" stroke-width="5.5"/>' +
+        '<circle cx="183" cy="107" r="25" fill="rgba(255,255,255,.16)" stroke="#6c5cc4" stroke-width="5.5"/>' +
+        '<path d="M162,102 Q160,96 158,102 M112,100 L100,94 M208,100 L220,94" fill="none" stroke="#6c5cc4" stroke-width="5" stroke-linecap="round"/>'},
+ {id:"glass-star",cat:"glasses",name:"星星太陽鏡",box:[84,66,152,84],
+  front: star(137,107,30,"#ffb703") + star(183,107,30,"#ffb703") +
+        '<path d="M160,100 L160,100 M110,98 L98,92 M210,98 L222,92" stroke="#c9820a" stroke-width="5" stroke-linecap="round"/>' +
+        '<path d="M158,102 h4" stroke="#c9820a" stroke-width="5" stroke-linecap="round"/>'},
+ {id:"glass-heart",cat:"glasses",name:"心心眼鏡",box:[84,66,152,84],
+  front:'<path d="M137,126 C112,106 114,84 130,84 C136,84 137,90 137,90 C137,90 138,84 144,84 C160,84 162,106 137,126 Z" fill="rgba(247,143,176,.35)" stroke="#e86a92" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M183,126 C158,106 160,84 176,84 C182,84 183,90 183,90 C183,90 184,84 190,84 C206,84 208,106 183,126 Z" fill="rgba(247,143,176,.35)" stroke="#e86a92" stroke-width="5" stroke-linejoin="round"/>' +
+        '<path d="M158,98 h4 M114,94 L100,88 M206,94 L220,88" stroke="#e86a92" stroke-width="5" stroke-linecap="round"/>'},
+ /* 背包／飾物 */
+ {id:"acc-backpack",cat:"accessory",name:"小背包",box:[96,168,176,150],
+  back:'<rect x="198" y="198" width="64" height="96" rx="22" fill="#f2762e" stroke="#c4571c" stroke-width="3.5"/>' +
+       '<rect x="212" y="238" width="36" height="38" rx="12" fill="#ffb703" stroke="#c4571c" stroke-width="3"/>' +
+       '<path d="M214,198 q16,-18 32,0" fill="none" stroke="#c4571c" stroke-width="6" stroke-linecap="round"/>',
+  front:'<path d="M124,186 Q116,226 128,258 M196,186 Q204,226 192,258" fill="none" stroke="#f2762e" stroke-width="11" stroke-linecap="round"/>'},
+ {id:"acc-bag",cat:"accessory",name:"手挽袋",box:[150,176,140,150],
+  front:'<path d="M196,196 Q248,238 244,272" fill="none" stroke="#8d78cf" stroke-width="7" stroke-linecap="round"/>' +
+        '<rect x="212" y="268" width="62" height="50" rx="14" fill="#9b7ede" stroke="#7558bd" stroke-width="3.5"/>' +
+        '<path d="M212,286 Q243,300 274,286" fill="none" stroke="#7558bd" stroke-width="3.5"/>' +
+        star(243,300,10,"#ffd23f")},
+ {id:"acc-necklace",cat:"accessory",name:"星星頸鏈",box:[104,158,112,84],
+  front:'<path d="M130,176 Q160,208 190,176" fill="none" stroke="#d9a90f" stroke-width="4" stroke-dasharray="1 7" stroke-linecap="round"/>' +
+        star(160,204,15,"#ffd23f")},
+ {id:"acc-scarf",cat:"accessory",name:"條紋頸巾",box:[96,150,128,130],
+  front:'<path d="M176,184 L196,184 L192,262 L168,262 Z" fill="#12a5a3" stroke="#0b7472" stroke-width="3.5" stroke-linejoin="round"/>' +
+        '<path d="M172,214 L194,214 M170,238 L193,238" stroke="#ffd23f" stroke-width="7"/>' +
+        '<ellipse cx="160" cy="178" rx="46" ry="17" fill="#12a5a3" stroke="#0b7472" stroke-width="3.5"/>' +
+        '<path d="M126,172 q34,12 68,0" fill="none" stroke="#ffd23f" stroke-width="5"/>'}
+];
+function itemById(id){ for(var i=0;i<ITEMS.length;i++) if(ITEMS[i].id===id) return ITEMS[i]; return null; }
+function catName(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i].name; return id; }
+
+/* 玩具箱 / 衣櫥寶箱 SVG */
+function toyboxSVG(open, wardrobe){
+  var body = wardrobe ? "#9b7ede" : "#f2762e";
+  var dark = wardrobe ? "#7558bd" : "#c4571c";
+  var lid = open
+    ? '<g transform="rotate(-38 34 52)"><rect x="14" y="30" width="92" height="24" rx="11" fill="'+body+'" stroke="'+dark+'" stroke-width="3.5"/></g>'
+    : '<rect x="12" y="38" width="96" height="26" rx="12" fill="'+body+'" stroke="'+dark+'" stroke-width="3.5"/>';
+  var glow = open ? star(60,26,13,"#ffd23f") + star(28,40,8,"#f78fb0") + star(94,38,8,"#4cc9d8") : "";
+  var deco = wardrobe
+    ? '<path d="M60,74 q-8,-8 2,-12 M60,74 L40,90 M60,74 L80,90" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>'
+    : '<path d="M60,94 C44,80 46,66 56,66 C60,66 60,70 60,70 C60,70 60,66 64,66 C74,66 76,80 60,94 Z" fill="#ffffff" opacity=".92"/>';
+  return '<svg viewBox="0 0 120 116" role="img" aria-label="'+(wardrobe?"衣櫥寶箱":"玩具箱")+'">' + glow + lid +
+    '<rect x="18" y="62" width="84" height="44" rx="10" fill="'+body+'" stroke="'+dark+'" stroke-width="3.5"/>' +
+    '<rect x="18" y="62" width="84" height="13" fill="'+dark+'" opacity=".35"/>' + deco +
+    '<rect x="52" y="56" width="16" height="18" rx="5" fill="#ffd23f" stroke="#c9a24d" stroke-width="2.6"/></svg>';
+}
+
+/* 砌洋娃娃：按圖層拼裝 */
+function dollSVG(save){
+  var eq = save.equipped;
+  function item(cat){ return eq[cat] ? itemById(eq[cat]) : null; }
+  var hair=item("hair"), hat=item("hat"), top=item("top"), bottom=item("bottom"),
+      shoes=item("shoes"), glasses=item("glasses"), acc=item("accessory");
+  function has(p){ return save.parts.indexOf(p)>-1; }
+  var s = "";
+  s += '<rect width="320" height="420" fill="#fdf3e3"/>';
+  s += '<circle cx="278" cy="46" r="24" fill="#ffd23f"/><circle cx="278" cy="46" r="32" fill="#ffd23f" opacity=".25"/>';
+  s += '<g fill="#ffffff" opacity=".9"><ellipse cx="52" cy="52" rx="30" ry="15"/><ellipse cx="76" cy="44" rx="22" ry="13"/>' +
+       '<ellipse cx="252" cy="104" rx="26" ry="12"/><ellipse cx="272" cy="97" rx="18" ry="10"/></g>';
+  s += '<path d="M0,384 Q80,362 160,380 Q240,398 320,378 L320,420 L0,420 Z" fill="#bfe6cf"/>';
+  s += '<g><circle cx="36" cy="398" r="6" fill="#f78fb0"/><circle cx="52" cy="406" r="5" fill="#ffd23f"/>' +
+       '<circle cx="282" cy="402" r="6" fill="#9b7ede"/><circle cx="264" cy="410" r="5" fill="#f78fb0"/></g>';
+  /* 未砌部件嘅虛線人形 */
+  s += '<g fill="none" stroke="#c9b3d9" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round">';
+  if(!has("head")) s += '<circle cx="160" cy="108" r="58"/>';
+  if(!has("body")) s += '<path d="M114,184 Q160,170 206,184 L201,262 Q160,278 119,262 Z"/>';
+  if(!has("hands")) s += '<path d="M118,192 Q92,228 82,272 M202,192 Q228,228 238,272"/>';
+  if(!has("feet")) s += '<path d="M140,272 L134,388 M180,272 L186,388"/>';
+  s += '</g>';
+  if(acc && acc.back) s += acc.back;
+  if(hair && hair.back) s += hair.back;
+  if(has("feet")) s += partById("feet").svg;
+  if(has("body")) s += partById("body").svg;
+  if(has("hands")) s += partById("hands").svg;
+  if(bottom && !(top && top.dress)) s += bottom.front;
+  if(top) s += top.front;
+  if(shoes) s += shoes.front;
+  if(has("head")) s += partById("head").svg;
+  if(has("ears")) s += partById("ears").svg;
+  if(has("eyes")) s += partById("eyes").svg;
+  if(has("nose")) s += partById("nose").svg;
+  if(has("mouth")) s += partById("mouth").svg;
+  if(hair && hair.front) s += hair.front;
+  if(hat) s += hat.front;
+  if(glasses) s += glasses.front;
+  if(acc && acc.front) s += acc.front;
+  return '<svg viewBox="0 0 320 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="我的洋娃娃">' + s + '</svg>';
+}
+function previewSVG(box, inner){
+  return '<svg viewBox="'+box.join(" ")+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' +
+    '<rect x="'+box[0]+'" y="'+box[1]+'" width="'+box[2]+'" height="'+box[3]+'" fill="#fdf3e3"/>' + inner + '</svg>';
+}
+</script>
+<script>
+"use strict";
+/* ================= 進度儲存 ================= */
+var SAVE_KEY = "jin-xing-zi-doll-v1";
+function defaultSave(){
+  return { totalCorrect:0, claimed:0, parts:[], unlocked:[],
+    equipped:{hair:null,hat:null,top:null,bottom:null,shoes:null,glasses:null,accessory:null},
+    wrong:[], seen:{}, level:"all", hint:true, sound:true };
+}
+var save = defaultSave();
+try{
+  var raw = localStorage.getItem(SAVE_KEY);
+  if(raw){
+    var parsed = JSON.parse(raw);
+    var d = defaultSave();
+    for(var k in d){ if(parsed[k] !== undefined) d[k] = parsed[k]; }
+    save = d;
+  }
+}catch(e){}
+function persist(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }catch(e){} }
+
+function $(id){ return document.getElementById(id); }
+function shuffle(arr){
+  var a = arr.slice();
+  for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i];a[i]=a[j];a[j]=t; }
+  return a;
+}
+function pendingRewards(){ return Math.floor(save.totalCorrect/5) - save.claimed; }
+function stage2(){ return save.parts.length >= PARTS.length; }
+
+/* ================= 音效 ================= */
+var audioCtx = null;
+function beep(freqs, dur, type){
+  if(!save.sound) return;
+  try{
+    if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    var t = audioCtx.currentTime;
+    freqs.forEach(function(f,i){
+      var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+      o.type=type||"sine"; o.frequency.value=f;
+      g.gain.setValueAtTime(.16, t+i*dur);
+      g.gain.exponentialRampToValueAtTime(.001, t+i*dur+dur);
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(t+i*dur); o.stop(t+i*dur+dur+.02);
+    });
+  }catch(e){}
+}
+function confetti(count){
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var colors=["#e21b3c","#1368ce","#ffb703","#26890c","#e86a92","#9b7ede"];
+  var wrap=document.createElement("div"); wrap.className="confetti";
+  for(var i=0;i<count;i++){
+    var p=document.createElement("i");
+    p.style.left=Math.random()*100+"vw";
+    p.style.background=colors[i%colors.length];
+    p.style.animationDuration=(1.6+Math.random()*1.6)+"s";
+    p.style.animationDelay=(Math.random()*.35)+"s";
+    wrap.appendChild(p);
+  }
+  document.body.appendChild(wrap);
+  setTimeout(function(){ wrap.remove(); },3800);
+}
+
+/* ================= 題目流程 ================= */
+var session = { score:0, streak:0, answered:0, queue:[], current:null, locked:false };
+var SHAPES = [
+  '<svg class="shape" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,4 37,34 3,34" fill="#ffffff"/></svg>',
+  '<svg class="shape" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,3 37,20 20,37 3,20" fill="#ffffff"/></svg>',
+  '<svg class="shape" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="#ffffff"/></svg>',
+  '<svg class="shape" viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="5" width="30" height="30" rx="3" fill="#ffffff"/></svg>'
+];
+function poolFor(levelId){
+  var lv = -1;
+  LEVELS.forEach(function(l){ if(l.id===levelId) lv=l.lv; });
+  return QUESTIONS.filter(function(q){ return lv<0 || q.lv===lv; });
+}
+function buildQueue(){
+  var pool = poolFor(save.level);
+  var seen = save.seen[save.level] || [];
+  var unseen = pool.filter(function(q){ return seen.indexOf(q.id)<0; });
+  if(unseen.length){
+    session.queue = shuffle(unseen);
+  }else{
+    /* 題目答完：優先重溫答錯嘅題目 */
+    var wrongFirst = pool.filter(function(q){ return save.wrong.indexOf(q.id)>-1; });
+    var rest = pool.filter(function(q){ return save.wrong.indexOf(q.id)<0; });
+    session.queue = shuffle(wrongFirst).concat(shuffle(rest));
+    save.seen[save.level] = [];
+    persist();
+  }
+}
+function nextQuestion(){
+  if(!session.queue.length) buildQueue();
+  session.current = session.queue.shift();
+  session.locked = false;
+  renderQuestion();
+}
+function renderQuestion(){
+  var q = session.current;
+  var levelName = "";
+  LEVELS.forEach(function(l){ if(l.id===save.level) levelName=l.name; });
+  $("qNum").textContent = "第 " + (session.answered+1) + " 題 · " + levelName;
+  $("qGroup").textContent = "「" + q.comp + "」字族";
+  $("qReview").hidden = save.wrong.indexOf(q.id)<0;
+  var wordEl = $("word"); wordEl.innerHTML = "";
+  var idx = q.word.indexOf(q.ch);
+  wordEl.appendChild(document.createTextNode(q.word.slice(0,idx)));
+  var blank = document.createElement("span");
+  blank.className = "blank"; blank.id = "blank"; blank.textContent = "？";
+  blank.setAttribute("aria-label","空格");
+  wordEl.appendChild(blank);
+  wordEl.appendChild(document.createTextNode(q.word.slice(idx+1)));
+  $("hintLine").hidden = !save.hint;
+  $("hintLine").innerHTML = "<b>字義提示：</b>" + q.hint;
+  var distractors = shuffle(q.family.rows.filter(function(r){ return r[0]!==q.ch; })).slice(0,3)
+    .map(function(r){ return r[0]; });
+  var options = shuffle([q.ch].concat(distractors));
+  var box = $("options"); box.innerHTML = "";
+  options.forEach(function(ch,i){
+    var btn = document.createElement("button");
+    btn.type = "button"; btn.className = "opt c"+i; btn.dataset.ch = ch;
+    btn.innerHTML = SHAPES[i] + '<span class="ch"></span><span class="key">' + (i+1) + '</span>';
+    btn.querySelector(".ch").textContent = ch;
+    btn.setAttribute("aria-label","揀「"+ch+"」");
+    btn.addEventListener("click", function(){ choose(btn,ch); });
+    box.appendChild(btn);
+  });
+  var fb = $("feedback"); fb.className = "feedback"; fb.innerHTML = "";
+  $("gameActions").hidden = true;
+  updateStats();
+}
+var PRAISE = ["答啱喇！","好嘢！","偵探眼光！","完全正確！","叻呀！"];
+function choose(btn, ch){
+  if(session.locked) return;
+  session.locked = true;
+  var q = session.current, ok = (ch === q.ch);
+  session.answered++;
+  var seen = save.seen[save.level] || (save.seen[save.level]=[]);
+  if(seen.indexOf(q.id)<0) seen.push(q.id);
+  var gain = 0;
+  if(ok){
+    session.streak++;
+    gain = 100 + Math.min(session.streak-1,5)*20;
+    session.score += gain;
+    save.totalCorrect++;
+    var wi = save.wrong.indexOf(q.id);
+    if(wi>-1) save.wrong.splice(wi,1);
+    beep([659,784,988],.11);
+    if(session.streak>0 && session.streak%5===0) confetti(26);
+  }else{
+    session.streak = 0;
+    if(save.wrong.indexOf(q.id)<0) save.wrong.push(q.id);
+    beep([330,262],.16,"triangle");
+  }
+  persist();
+  var check = '<svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffffff"/><path d="M9,15.5 L13.5,20 L21,10.5" fill="none" stroke="#178a4c" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var cross = '<svg class="mark" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffffff"/><path d="M10,10 L20,20 M20,10 L10,20" stroke="#c93325" stroke-width="3.6" stroke-linecap="round"/></svg>';
+  $("options").querySelectorAll(".opt").forEach(function(o){
+    o.disabled = true;
+    if(o.dataset.ch===q.ch){ o.classList.add("correct"); o.insertAdjacentHTML("beforeend",check); }
+    else if(o===btn){ o.classList.add("wrong"); o.insertAdjacentHTML("beforeend",cross); }
+    else o.classList.add("dim");
+  });
+  var blank = $("blank");
+  if(blank){ blank.textContent = q.ch; blank.classList.add("filled"); }
+  var pickedRow = null;
+  q.family.rows.forEach(function(r){ if(r[0]===ch) pickedRow=r; });
+  var streakTxt = ok && session.streak>=3 ? "連對 " + session.streak + " 題，繼續保持！" : "";
+  var fb = $("feedback");
+  fb.className = "feedback show " + (ok?"good":"bad");
+  fb.innerHTML =
+    "<h3>" + (ok ? PRAISE[Math.floor(Math.random()*PRAISE.length)] + " +" + gain + " 分"
+                 : "差少少！正確答案係「" + q.ch + "」") + "</h3>" +
+    (streakTxt ? "<p><b>" + streakTxt + "</b></p>" : "") +
+    '<div class="decomp-wrap"><div class="decomp">' +
+      '<span class="piece rad">' + q.rad + '<small>部首</small></span>' +
+      '<span class="op">+</span>' +
+      '<span class="piece">' + q.comp + '<small>共同部件</small></span>' +
+      '<span class="op">=</span>' +
+      '<span class="piece result">' + q.ch + '<small>' + q.word + '</small></span>' +
+    "</div></div>" +
+    '<p class="mnemonic">' + q.mnemonic + "</p>" +
+    (!ok && pickedRow ? "<p>你揀咗「" + ch + "」：「" + pickedRow[1] + "」部同" + pickedRow[2] +
+      "有關，係「" + pickedRow[3] + "」嘅「" + ch + "」，唔係呢題要嘅字。</p>" : "");
+  var pend = pendingRewards();
+  $("nextBtn").textContent = pend>0
+    ? (stage2() ? "開衣櫥寶箱！" : "開玩具箱！")
+    : "下一題";
+  $("gameActions").hidden = false;
+  $("nextBtn").focus({preventScroll:true});
+  updateStats(); renderDoll();
+}
+$("nextBtn").addEventListener("click", function(){
+  if(pendingRewards()>0) openReward(nextQuestion);
+  else nextQuestion();
+});
+document.addEventListener("keydown", function(e){
+  if($("modalRoot").firstChild) return;
+  if(!session.locked && ["1","2","3","4"].indexOf(e.key)>-1){
+    var opts = $("options").querySelectorAll(".opt");
+    var i = parseInt(e.key,10)-1;
+    if(opts[i]) opts[i].click();
+  }
+});
+
+/* ================= 統計同洋娃娃欄 ================= */
+function updateStats(){
+  $("statScore").textContent = session.score;
+  $("statStreakVal").textContent = session.streak;
+  $("statStreak").classList.toggle("hot", session.streak>=3);
+  $("statTotal").textContent = save.totalCorrect;
+  $("boxLab").textContent = stage2() ? "衣櫥寶箱" : "玩具箱";
+  var filled = pendingRewards()>0 ? 5 : (save.totalCorrect % 5);
+  var dots = "";
+  for(var i=0;i<5;i++) dots += '<i class="' + (i<filled?"on":"") + '"></i>';
+  $("boxDots").innerHTML = dots;
+}
+function renderDoll(){
+  $("dollStage").innerHTML = dollSVG(save);
+  var s2 = stage2();
+  $("dollTitle").textContent = s2 ? "我的洋娃娃" : "砌洋娃娃";
+  $("dollCount").textContent = s2
+    ? "服飾 " + save.unlocked.length + " / " + ITEMS.length
+    : "部件 " + save.parts.length + " / " + PARTS.length;
+  $("partsRow").innerHTML = PARTS.map(function(p){
+    var on = save.parts.indexOf(p.id)>-1;
+    return '<span class="part-chip' + (on?" on":"") + '">' + p.name + (on?" ✓":"") + "</span>";
+  }).join("");
+  var pend = pendingRewards();
+  $("toyboxSvg").innerHTML = toyboxSVG(pend>0, s2);
+  $("toyboxRow").classList.toggle("ready", pend>0);
+  var boxName = s2 ? "衣櫥寶箱" : "玩具箱";
+  if(pend>0){
+    $("toyboxTxt").innerHTML = "<b>" + boxName + "準備好喇！</b><br>撳「開" + boxName + "」揀你嘅獎勵。";
+  }else if(s2 && save.unlocked.length>=ITEMS.length){
+    $("toyboxTxt").innerHTML = "服飾已經<b>全部收集齊</b>！<br>去更衣室襯你最鍾意嘅造型啦。";
+  }else{
+    var need = 5 - (save.totalCorrect % 5);
+    $("toyboxTxt").innerHTML = "再答對 <b>" + need + " 題</b>，<br>" + boxName + "就會打開。";
+  }
+  var btn = $("openBoxBtn");
+  btn.disabled = pend<=0;
+  btn.textContent = "開" + boxName;
+  updateStats();
+}
+
+/* ================= 彈窗 ================= */
+var modalOnClose = null;
+function openModal(html, onClose){
+  closeModal(true);
+  modalOnClose = onClose || null;
+  var back = document.createElement("div");
+  back.className = "modal-back";
+  back.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' +
+    '<button class="modal-close" type="button" aria-label="關閉">✕</button>' + html + "</div>";
+  back.addEventListener("click", function(e){ if(e.target===back) closeModal(); });
+  back.querySelector(".modal-close").addEventListener("click", function(){ closeModal(); });
+  $("modalRoot").appendChild(back);
+  return back.querySelector(".modal");
+}
+function closeModal(silent){
+  var root = $("modalRoot");
+  if(root.firstChild) root.removeChild(root.firstChild);
+  var cb = modalOnClose; modalOnClose = null;
+  if(cb && !silent) cb();
+}
+document.addEventListener("keydown", function(e){
+  if(e.key==="Escape" && $("modalRoot").firstChild) closeModal();
+});
+
+/* ================= 獎勵：玩具箱 / 衣櫥寶箱 ================= */
+function openReward(after){
+  if(pendingRewards()<=0){ if(after) after(); return; }
+  var s2 = stage2();
+  var remainingParts = PARTS.filter(function(p){ return save.parts.indexOf(p.id)<0; });
+  var remainingItems = ITEMS.filter(function(it){ return save.unlocked.indexOf(it.id)<0; });
+  var html, modal;
+  if(!s2){
+    html = "<h2>玩具箱打開喇！</h2>" +
+      '<p class="sub">你答對咗 5 題，揀一個部件安裝到洋娃娃身上啦。仲差 ' +
+      remainingParts.length + " 個部件就砌得齊。</p>" +
+      '<div class="choice-grid">' + remainingParts.map(function(p){
+        return '<button class="choice" type="button" data-part="' + p.id + '">' +
+          previewSVG(p.box, p.svg) + '<span class="nm">' + p.name + "</span></button>";
+      }).join("") + "</div>";
+    modal = openModal(html, after);
+    modal.querySelectorAll("[data-part]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        save.parts.push(btn.dataset.part);
+        save.claimed++;
+        persist(); renderDoll();
+        beep([523,659,784,1047],.13); confetti(50);
+        closeModal();
+      });
+    });
+  }else if(remainingItems.length){
+    html = "<h2>衣櫥寶箱打開喇！</h2>" +
+      '<p class="sub">洋娃娃已經砌好，揀一件新服飾俾佢，揀完會即刻着上身。已收集 ' +
+      save.unlocked.length + " / " + ITEMS.length + " 件。</p>" +
+      '<div class="choice-grid">' + remainingItems.map(function(it){
+        return '<button class="choice" type="button" data-item="' + it.id + '">' +
+          previewSVG(it.box, (it.back||"") + (it.front||"")) +
+          '<span class="nm">' + it.name + '</span><span class="cat">' + catName(it.cat) + "</span></button>";
+      }).join("") + "</div>";
+    modal = openModal(html, after);
+    modal.querySelectorAll("[data-item]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var it = itemById(btn.dataset.item);
+        save.unlocked.push(it.id);
+        save.equipped[it.cat] = it.id;
+        save.claimed++;
+        persist(); renderDoll();
+        beep([523,659,784,1047],.13); confetti(50);
+        closeModal();
+      });
+    });
+  }else{
+    html = "<h2>全部收集齊喇！</h2>" +
+      '<p class="sub">洋娃娃嘅部件同所有服飾都已經收集齊，你係近形字大師！' +
+      "繼續答題，喺更衣室襯更多造型啦。</p>" +
+      '<div class="actions"><button class="btn pink" id="claimStar" type="button">太好喇！</button></div>';
+    modal = openModal(html, after);
+    modal.querySelector("#claimStar").addEventListener("click", function(){
+      save.claimed++; persist(); renderDoll(); confetti(60); closeModal();
+    });
+  }
+}
+$("openBoxBtn").addEventListener("click", function(){ openReward(null); });
+
+/* ================= 更衣室 ================= */
+var dressCat = "hair";
+function openDress(){
+  var html = "<h2>更衣室</h2>" +
+    '<p class="sub">撳已解鎖嘅服飾就可以替洋娃娃換上，再撳一次除低。每答對 5 題，衣櫥寶箱會送多一件。</p>' +
+    '<div class="dress-layout"><div class="dress-doll" id="dressDoll"></div><div>' +
+    '<div class="cat-tabs" id="catTabs">' + CATS.map(function(c){
+      return '<button class="cat-tab' + (c.id===dressCat?" on":"") + '" type="button" data-cat="' + c.id + '">' + c.name + "</button>";
+    }).join("") + "</div>" +
+    '<div class="choice-grid" id="dressGrid"></div>' +
+    '<p class="dress-note" id="dressNote"></p>' +
+    "</div></div>";
+  var modal = openModal(html, null);
+  function renderGrid(){
+    $("dressDoll").innerHTML = dollSVG(save);
+    modal.querySelectorAll(".cat-tab").forEach(function(t){
+      t.classList.toggle("on", t.dataset.cat===dressCat);
+    });
+    var items = ITEMS.filter(function(it){ return it.cat===dressCat; });
+    $("dressGrid").innerHTML = items.map(function(it){
+      var unlocked = save.unlocked.indexOf(it.id)>-1;
+      var equipped = save.equipped[it.cat]===it.id;
+      if(unlocked){
+        return '<button class="choice' + (equipped?" equipped":"") + '" type="button" data-item="' + it.id + '">' +
+          previewSVG(it.box, (it.back||"") + (it.front||"")) +
+          '<span class="nm">' + it.name + "</span>" +
+          '<span class="cat">' + (equipped?"穿着中":"撳嚟換上") + "</span></button>";
+      }
+      return '<div class="choice locked">' +
+        '<span style="filter:grayscale(1);opacity:.55;display:block;width:100%">' +
+        previewSVG(it.box, (it.back||"") + (it.front||"")) + "</span>" +
+        '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2.5" fill="#8a97a8"/><path d="M8.5,10 V7.5 a3.5,3.5 0 0 1 7,0 V10" fill="none" stroke="#8a97a8" stroke-width="2.6"/></svg>' +
+        '<span class="nm">' + it.name + '</span><span class="cat">未解鎖</span></div>';
+    }).join("");
+    $("dressNote").textContent = stage2()
+      ? "已收集 " + save.unlocked.length + " / " + ITEMS.length + " 件服飾。"
+      : "先砌齊洋娃娃嘅 8 個部件（而家 " + save.parts.length + " / 8），之後衣櫥寶箱就會開始送服飾。";
+    $("dressGrid").querySelectorAll("[data-item]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var it = itemById(btn.dataset.item);
+        save.equipped[it.cat] = (save.equipped[it.cat]===it.id) ? null : it.id;
+        persist(); renderDoll(); renderGrid();
+        beep([784,988],.09);
+      });
+    });
+  }
+  modal.querySelectorAll(".cat-tab").forEach(function(t){
+    t.addEventListener("click", function(){ dressCat = t.dataset.cat; renderGrid(); });
+  });
+  renderGrid();
+}
+$("dressBtn").addEventListener("click", openDress);
+
+/* ================= 保存作品 ================= */
+$("saveBtn").addEventListener("click", function(){
+  try{
+    var svg = dollSVG(save);
+    var blob = new Blob([svg], {type:"image/svg+xml;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement("canvas");
+      canvas.width = 640; canvas.height = 840;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 640, 840);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(function(png){
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(png);
+        a.download = "我的洋娃娃.png";
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+      }, "image/png");
+    };
+    img.src = url;
+    beep([784,1047],.1);
+  }catch(e){}
+});
+
+/* ================= 重設 ================= */
+$("resetBtn").addEventListener("click", function(){
+  var modal = openModal(
+    "<h2>重新開始？</h2>" +
+    '<p class="sub">洋娃娃部件、已解鎖服飾、答對紀錄同錯題重溫都會清除，唔可以還原。</p>' +
+    '<div class="actions"><button class="btn ghost" id="resetCancel" type="button">唔好住</button>' +
+    '<button class="btn pink" id="resetOk" type="button">係，重新開始</button></div>', null);
+  modal.querySelector("#resetCancel").addEventListener("click", function(){ closeModal(); });
+  modal.querySelector("#resetOk").addEventListener("click", function(){
+    var keep = {level:save.level, hint:save.hint, sound:save.sound};
+    save = defaultSave();
+    save.level = keep.level; save.hint = keep.hint; save.sound = keep.sound;
+    persist();
+    session.score = 0; session.streak = 0; session.answered = 0;
+    buildQueue(); renderDoll(); nextQuestion();
+    closeModal();
+  });
+});
+
+/* ================= 設定列 ================= */
+function renderLevels(){
+  $("levels").innerHTML = LEVELS.map(function(l){
+    var n = poolFor(l.id).length;
+    return '<button class="level-btn' + (save.level===l.id?" on":"") + '" type="button" data-level="' + l.id +
+      '" aria-pressed="' + (save.level===l.id) + '">' + l.name + "（" + n + "題）</button>";
+  }).join("");
+  $("levels").querySelectorAll("[data-level]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      if(save.level===btn.dataset.level) return;
+      save.level = btn.dataset.level;
+      persist();
+      session.streak = 0; session.answered = 0;
+      renderLevels(); buildQueue(); nextQuestion();
+      beep([660],.08);
+    });
+  });
+}
+function renderToggles(){
+  $("hintToggle").setAttribute("aria-pressed", save.hint);
+  $("soundBtn").textContent = save.sound ? "音效：開" : "音效：關";
+  $("soundBtn").setAttribute("aria-pressed", save.sound);
+}
+$("hintToggle").addEventListener("click", function(){
+  save.hint = !save.hint; persist(); renderToggles();
+  $("hintLine").hidden = !save.hint;
+});
+$("soundBtn").addEventListener("click", function(){
+  save.sound = !save.sound; persist(); renderToggles();
+  if(save.sound) beep([660,880],.1);
+});
+
+/* ================= 圖鑑 ================= */
+function renderBook(){
+  var box = $("groups"); box.innerHTML = "";
+  FAMILIES.forEach(function(fam){
+    var d = document.createElement("details");
+    d.className = "group-card";
+    d.dataset.search = fam.comp + fam.rows.map(function(r){ return r[0]+r[3]; }).join("");
+    var rows = fam.rows.map(function(r){
+      return '<div class="grow"><span class="c">' + r[0] + '</span><span class="r">' + r[1] +
+        '部</span><span class="w">同' + r[2] + "有關 · <b>" + r[3] + "</b></span></div>";
+    }).join("");
+    d.innerHTML = "<summary><span class='comp'>" + fam.comp + "</span><span class='chars'>" +
+      fam.rows.map(function(r){ return r[0]; }).join(" ") +
+      "</span><span class='toggle2' aria-hidden='true'>+</span></summary>" +
+      "<div class='group-body'><p style='margin:0 0 6px;color:var(--muted);font-weight:700'>" +
+      LEVEL_NAMES[fam.lv] + "程度</p>" + rows + "</div>";
+    box.appendChild(d);
+  });
+  updateBookCount(FAMILIES.length);
+}
+function updateBookCount(n){
+  $("bookCount").textContent = "共 " + FAMILIES.length + " 個字族、" + QUESTIONS.length + " 題" +
+    (n!==FAMILIES.length ? "，搵到 " + n + " 組" : "") + " · 撳開睇部首";
+  $("noResult").hidden = n!==0;
+}
+$("searchInput").addEventListener("input", function(){
+  var q = this.value.trim(), n = 0;
+  document.querySelectorAll(".group-card").forEach(function(card){
+    var hit = !q || card.dataset.search.indexOf(q)>-1;
+    card.hidden = !hit;
+    if(hit){ n++; if(q) card.open = true; }
+  });
+  updateBookCount(n);
+});
+
+/* ================= 開始 ================= */
+renderLevels();
+renderToggles();
+renderBook();
+renderDoll();
+buildQueue();
+nextQuestion();
+</script>
+</body>
+</html>
